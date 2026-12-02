@@ -123,7 +123,7 @@
   - 교사 `activities/dino-skin/teacher.html`: 반별 공룡 카드(공룡 그림·공룡 이름·학번·실명·씨앗·하트·보낸 시각), 크게 보기(보낸 모습/지금 모습, 한 일 통계, 비번 초기화), 「공룡나라 크게 띄우기」(전자칠판, 이름표 실명/가리기/끄기, 전체 화면), CSV, 반 마감
   - 공통 코드: `dino.js`(공룡 모양·보로노이·그리기·배치, `node --test activities/dino-skin/*.test.js`), `landview.js`(공룡나라 움직임). 그림은 설정값으로 화면에서 다시 그림 → 보관함·업로드 서버 작업 안 바꿈
   - 저장: `land_records.detail` = {kind, name, start, draft{seeds,gap,gapColor,ext}, sent{…, at}, sendCount, stats, screen}, summary=공룡 이름, score=보낸 씨앗 수, level=보냄/만드는 중
-  - Supabase: `supabase/migrations/20261203_land_dino_skin.sql`(활동 등록, 표 `land_dino_likes`, 함수 `land_dino_land`·`land_dino_like`·`land_t_dino_likes`) — **선생님 허락 후 실행**. 로컬 Postgres로 시험 완료(같은 반만, 자기 공룡·다른 반·마감 거절, 이름 가림)
+  - Supabase: `supabase/migrations/20261203_land_dino_skin.sql`(활동 등록, 표 `land_dino_likes`, 함수 `land_dino_land`·`land_dino_like`·`land_t_dino_likes`) — **math-treasure에 실행함(2026-12-03, 선생님 허락)**. 로컬 Postgres로도 시험 완료(같은 반만, 자기 공룡·다른 반·마감 거절, 이름 가림)
   - 첫 화면 카드·카드 그림(dino), 교사 홈 [현황판] 연결
   - 시험: 가짜 서버로 학생 흐름(빈 시작·20개 시작·놓기·너무 가까움·옮기기(몸 밖으로 안 나감)·색칠·지우기·되돌리기·보내기·다시 이어하기·하트·마감·움직임 줄이기·세로 화면), 교사 현황판(27명·크게 띄우기·CSV). 실제 서버 시험은 SQL 실행·GitHub 올린 뒤
 
