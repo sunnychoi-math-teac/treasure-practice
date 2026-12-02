@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공룡나라: 보로노이 비늘 공방 · Math Land Explorers</title>
+<meta name="author" content="경남고등학교 수학과 최선지">
+<meta name="copyright" content="© 2026 경남고등학교 수학과 최선지 선생님. CC BY-NC 4.0">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../../common/land.js"></script>
+<script src="dino.js"></script>
+<script src="landview.js"></script>
+<style>
+:root{--ink:#23302A;--ink2:#4F5E55;--green:#2F7A4E;--green2:#E3EFE5;--line:#DCE5D8;--bg:#EEF3EC;--orange:#C2521C;--warn:#FBE3D6}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Gowun Dodum',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5;word-break:keep-all;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+.jua{font-family:'Jua',sans-serif;font-weight:400}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border-bottom:2px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px))}
+.top h1{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:24px;color:var(--green)}
+.steps{display:flex;gap:6px;margin:0;padding:0;list-style:none;font-size:13px;flex:1}
+.steps li{padding:4px 11px;border-radius:999px;background:var(--green2);color:var(--green)}
+.steps li.on{background:var(--green);color:#fff}
+.who{font-size:13px;color:var(--ink2);white-space:nowrap}
+.who button{background:none;border:0;text-decoration:underline;font-size:12px;color:var(--ink2)}
+.hidden{display:none!important}
+
+/* 공방 */
+.studio{display:grid;grid-template-columns:200px minmax(0,1fr) 260px;gap:16px;padding:16px max(16px,env(safe-area-inset-left,0px));max-width:1400px;margin:0 auto}
+.panel{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
+.kinds{display:flex;flex-direction:column;gap:8px}
+.kinds h2,.side h2{margin:0 0 2px;font-family:'Jua',sans-serif;font-weight:400;font-size:18px}
+.kind{display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;text-align:left}
+.kind svg{width:56px;height:38px;flex:none}
+.kind b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:16px}
+.kind small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.3}
+.kind[aria-pressed="true"]{background:var(--green2);border-color:var(--green)}
+.namebox label{display:block;font-size:14px;margin:6px 0 4px}
+.namebox input{width:100%;height:44px;padding:0 12px;border:2px solid #C9D6C4;border-radius:12px;background:#fff}
+.board{display:flex;flex-direction:column;gap:10px;min-width:0}
+.canvas{position:relative;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px}
+.canvas svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.count{pointer-events:none;position:absolute;left:14px;top:10px;padding:4px 12px;border-radius:999px;background:#F3F7F1;font-size:13px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;padding:4px;background:#fff;border:2px solid var(--line);border-radius:14px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 13px;border:0;border-radius:10px;background:transparent;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--green);color:#fff}
+.btn{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+.btn[aria-pressed="true"]{border-color:var(--green);background:var(--green2)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paints{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 10px;background:#fff;border:2px solid var(--line);border-radius:14px}
+.paints span{font-size:14px;margin-right:4px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.tip{margin:0;padding:9px 14px;border-radius:12px;background:#fff;font-size:14.5px}
+.tip.warn{background:var(--warn)}
+.side{display:flex;flex-direction:column;gap:14px}
+.gaps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.gaps .sw{width:100%;height:34px;border-radius:10px;border:2px solid #C9D6C4;box-shadow:none}
+.gaps .sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.slider label{display:flex;justify-content:space-between;font-size:15px}
+.slider input{width:100%;accent-color:var(--green)}
+.slider small{font-size:12px;color:var(--ink2)}
+.send{min-height:54px;border:0;border-radius:14px;background:var(--orange);color:#fff;font-family:'Jua',sans-serif;font-size:19px}
+.sendnote{font-size:13px;color:var(--ink2);margin:-6px 0 0}
+.golink{min-height:44px;border:2px solid var(--green);border-radius:12px;background:#fff;color:var(--green);font-size:15px}
+
+/* 시작 창 */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(35,48,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:22px;padding:22px;max-width:760px;width:100%;max-height:92vh;overflow:auto}
+.dlg h2{margin:0 0 6px;font-family:'Jua',sans-serif;font-weight:400;font-size:24px}
+.dlg p{margin:0 0 14px;color:var(--ink2)}
+.bigkinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bigkinds .kind{flex-direction:column;align-items:center;text-align:center;padding:10px}
+.bigkinds .kind svg{width:110px;height:74px}
+.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.startbtn{padding:16px;border:2px solid var(--line);border-radius:18px;background:#fff;text-align:left}
+.startbtn:hover{border-color:var(--green)}
+.startbtn b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:20px;margin-bottom:4px}
+.startbtn svg{width:100%;height:auto;display:block;margin-bottom:8px}
+.dlg .row{justify-content:flex-end;margin-top:14px}
+
+/* 공룡나라 */
+.landbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-left,0px));background:#fff;border-bottom:2px solid var(--line)}
+.landbar h2{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:24px;color:var(--green)}
+.landbar .pill{padding:4px 12px;border-radius:999px;background:var(--green2);font-size:14px}
+.landbar .grow{flex:1}
+.field{position:relative;overflow:hidden;background:#CFE8F2;height:calc(100vh - 118px);min-height:480px}
+.field>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.dz{position:absolute;left:0;top:0;padding:0;border:0;background:none;will-change:transform;border-radius:12px}
+.dz img{display:block;width:100%;height:auto;pointer-events:none}
+.dz .tag{opacity:.92;position:absolute;left:50%;top:100%;transform:translate(-50%,-4px);white-space:nowrap;padding:1px 9px;border-radius:999px;background:#fff;border:2px solid var(--ink);font-size:12px}
+.dz.me .tag{background:#FFE9A8}
+.dz.me img{filter:drop-shadow(0 0 6px #FFD54A)}
+.dz:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.dz.sel{outline:3px dashed var(--ink);outline-offset:2px}
+.card{position:absolute;left:16px;top:16px;z-index:5000;width:min(320px,calc(100% - 32px));background:#fff;border:2px solid var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:22px}
+.card .x{width:40px;height:40px;border:0;border-radius:10px;background:var(--bg)}
+.card .meta{font-size:14px;color:var(--ink2)}
+.card .dots{display:flex;gap:4px;flex-wrap:wrap}
+.card .dots i{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.heart{min-height:48px;border:2px solid #E46A9B;border-radius:14px;background:#fff;color:#B8336A;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.heart[aria-pressed="true"]{background:#E46A9B;color:#fff}
+.heart svg{width:22px;height:22px}
+.got{padding:10px 12px;border-radius:12px;background:#FDEAF2;color:#8E2453;font-size:16px}
+.empty{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;padding:14px 20px;font-size:16px}
+.foot{padding:18px 16px 28px;text-align:center;font-size:12px;color:var(--ink2)}
+.foot p{margin:2px 0}
+.land-foot p{margin:2px 0}
+
+@media (max-width:1100px){.studio{grid-template-columns:150px minmax(0,1fr) 230px;gap:12px}.kind svg{width:52px;height:35px}}
+@media (max-width:860px){
+  .studio{grid-template-columns:1fr}
+  .kinds{flex-direction:row;flex-wrap:wrap}.kinds h2{width:100%}.kind{flex:1 1 140px}
+  .board{order:-1}
+  .steps{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>공룡 피부 공방</h1>
+  <ol class="steps" id="steps"><li data-s="pick">① 공룡 고르기</li><li data-s="studio">② 씨앗 놓기</li><li data-s="land">③ 공룡나라</li></ol>
+  <div class="who" id="who"></div>
+</header>
+
+<main id="studioView" class="hidden">
+  <div class="studio">
+    <section class="panel kinds" aria-label="공룡 고르기">
+      <h2>공룡 고르기</h2>
+      <div id="kindList" class="kinds"></div>
+      <div class="namebox"><label for="dname">내 공룡 이름</label><input id="dname" maxlength="12" placeholder="예: 반짝 비늘이" autocomplete="off"></div>
+    </section>
+
+    <section class="board" aria-label="비늘 그림판">
+      <div class="canvas">
+        <svg id="pad" viewBox="0 0 600 400" role="img" aria-label="내 공룡 그림판"></svg>
+        <div class="count" id="count">씨앗 0개</div>
+      </div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="그림판 모드" id="modes">
+          <button data-m="place" aria-pressed="true">씨앗 놓기</button>
+          <button data-m="move" aria-pressed="false">옮기기</button>
+          <button data-m="paint" aria-pressed="false">색칠하기</button>
+          <button data-m="erase" aria-pressed="false">지우기</button>
+        </div>
+        <span style="flex:1"></span>
+        <button class="btn" id="seedBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="17" r="2"/><path d="M8 7.5l7 1.2M7 9l2.4 6.2M16 11l-4.6 5"/></svg>씨앗 보기</button>
+        <button class="btn" id="undoBtn" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>되돌리기</button>
+      </div>
+      <div class="paints" role="group" aria-label="물감 통" id="paints"><span>물감</span></div>
+      <p class="tip" id="tip" aria-live="polite"></p>
+    </section>
+
+    <section class="panel side" aria-label="무늬 설정">
+      <h2>틈과 입체감</h2>
+      <div>
+        <div style="font-size:15px;margin-bottom:6px">틈 색깔</div>
+        <div class="gaps" id="gaps"></div>
+      </div>
+      <div class="slider"><label for="gapR">틈 두께 <b id="gapV">3</b></label><input id="gapR" type="range" min="0" max="10" step="1" value="3"></div>
+      <div class="slider"><label for="extR">입체감 <b id="extV">3</b></label><input id="extR" type="range" min="0" max="8" step="1" value="3"><small>비늘이 도톰하게 솟아올라요</small></div>
+      <span style="flex:1"></span>
+      <button class="send" id="sendBtn">공룡나라로 보내기</button>
+      <p class="sendnote" id="sendNote"></p>
+      <button class="golink" id="toLandBtn">공룡나라 구경하기</button>
+    </section>
+  </div>
+  <div class="foot" id="foot1"></div>
+</main>
+
+<main id="landView" class="hidden">
+  <div class="landbar">
+    <button class="btn" id="backBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>내 공룡 고치러 가기</button>
+    <h2>공룡나라</h2>
+    <span class="pill" id="classPill"></span>
+    <span class="pill" id="countPill"></span>
+    <span class="grow"></span>
+    <span style="font-size:13px;color:var(--ink2)">공룡을 누르면 자세히 볼 수 있어요</span>
+  </div>
+  <div class="field" id="field">
+    <svg class="bg" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="780" cy="110" r="58" fill="#FFE08A"/>
+      <ellipse cx="1080" cy="120" rx="100" ry="28" fill="#fff" opacity=".85"/><ellipse cx="1150" cy="104" rx="66" ry="26" fill="#fff" opacity=".85"/>
+      <ellipse cx="420" cy="80" rx="80" ry="22" fill="#fff" opacity=".85"/>
+      <path d="M0,380 C200,300 400,320 580,360 C780,400 960,290 1180,300 C1360,308 1490,350 1600,330 L1600,1000 L0,1000 Z" fill="#A9D29B"/>
+      <path d="M0,560 C260,520 530,550 800,540 C1070,530 1330,510 1600,550 L1600,1000 L0,1000 Z" fill="#8CC07A"/>
+      <path d="M0,800 C300,770 600,790 900,780 C1200,770 1400,760 1600,790 L1600,1000 L0,1000 Z" fill="#7DB56B"/>
+      <rect x="44" y="300" width="16" height="80" fill="#7A5A3A"/><circle cx="52" cy="284" r="46" fill="#5FA35A"/>
+      <rect x="1500" y="250" width="16" height="90" fill="#7A5A3A"/><circle cx="1508" cy="234" r="52" fill="#5FA35A"/>
+    </svg>
+    <div class="empty hidden" id="emptyMsg">아직 공룡나라에 온 공룡이 없어요.</div>
+    <div class="card hidden" id="card" role="dialog" aria-label="공룡 정보"></div>
+  </div>
+</main>
+
+<div class="veil hidden" id="veil"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(async function () {
+  'use strict';
+  const SLUG = 'dino-skin', TITLE = '공룡나라: 보로노이 비늘 공방';
+  const $ = (s) => document.querySelector(s);
+  const esc = Land.esc;
+  const MAX_UNDO = 30;
+  const TIPS = {
+    place: '씨앗 놓기: 물감 색을 고르고 공룡 몸을 눌러요. 누를 때마다 비늘이 새로 갈라져요.',
+    move: '옮기기: 씨앗을 눌러 끌어 보세요. 경계선이 따라 움직여요.',
+    paint: '색칠하기: 비늘을 누르면 그 씨앗이 지금 물감 색으로 바뀌어요.',
+    erase: '지우기: 없앨 비늘을 눌러요. 이웃 비늘들이 그 자리를 나눠 가져요.'
+  };
+  const MSG = {
+    outside: '공룡 몸 안에 놓아요.',
+    near: '앗, 다른 씨앗과 너무 가까워요! 조금 떨어진 곳을 눌러 보세요.',
+    full: '씨앗은 ' + Dino.MAX_SEEDS + '개까지 놓을 수 있어요.'
+  };
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+
+  // ───────── 로그인 ─────────
+  const enter = await Land.start({ slug: SLUG, title: TITLE });
+  if (!enter) { document.body.innerHTML = '<p style="padding:40px;text-align:center">창을 닫아도 돼요.</p>'; return; }
+  const RO = enter.readOnly;
+  const saver = Land.saver(enter, { title: TITLE });
+  $('#who').innerHTML = Land.whoHtml(enter) + ' · <button id="out">로그아웃</button>';
+  $('#out').onclick = () => Land.logout();
+  $('#foot1').innerHTML = Land.footerHtml(TITLE);
+
+  // ───────── 상태 ─────────
+  const blankDraft = () => ({ seeds: [], gap: 3, gapColor: Dino.GAPS[0], ext: 3 });
+  let D = Object.assign({ v: 1, kind: null, name: '', start: null, draft: blankDraft(), sent: null, sendCount: 0,
+    stats: { adds: 0, moves: 0, recolors: 0, erases: 0 }, screen: 'studio' }, (enter.record && enter.record.detail) || {});
+  if (!D.draft || !Array.isArray(D.draft.seeds)) D.draft = blankDraft();
+  D.stats = Object.assign({ adds: 0, moves: 0, recolors: 0, erases: 0 }, D.stats || {});
+  let mode = 'place', paint = Dino.PAINT[4], showSeeds = false, msg = '', undo = [];
+
+  function persist() {
+    if (RO) return;
+    saver.save(D, { summary: D.name || null, level: D.sent ? '보냄' : '만드는 중', score: D.sent ? D.sent.seeds.length : null });
+  }
+  function setSteps(s) { document.querySelectorAll('#steps li').forEach(li => li.classList.toggle('on', li.dataset.s === s)); }
+
+  // ───────── 공룡 그림(작은 실루엣) ─────────
+  const silhouette = (k) => '<svg viewBox="0 0 600 400" aria-hidden="true">' + Dino.KINDS[k].parts.map(p => '<path d="' + Dino.partD(p) + '" fill="#23302A"/>').join('') + '</svg>';
+  function kindButtons(box, big, onPick) {
+    box.innerHTML = Object.keys(Dino.KINDS).map(k => '<button class="kind" data-k="' + k + '" aria-pressed="' + (D.kind === k) + '">' + silhouette(k) +
+      '<span><b>' + Dino.KINDS[k].label + '</b><small>' + Dino.KINDS[k].desc + '</small></span></button>').join('');
+    box.querySelectorAll('.kind').forEach(b => b.onclick = () => onPick(b.dataset.k));
+  }
+
+  // ───────── 시작 창 ─────────
+  function openDialog(html) { $('#dlg').innerHTML = html; $('#veil').classList.remove('hidden'); }
+  function closeDialog() { $('#veil').classList.add('hidden'); }
+  function askKind() {
+    setSteps('pick');
+    openDialog('<h2>어떤 공룡의 피부를 만들까요?</h2><p>하나를 골라요. 나중에 바꿀 수도 있어요.</p><div class="bigkinds" id="bk"></div>');
+    kindButtons($('#bk'), true, k => askStart(k, false));
+  }
+  function askStart(k, canCancel) {
+    const pv = (seeds) => Dino.svgString({ kind: k, seeds, gap: 3, gapColor: Dino.GAPS[0], ext: 3 }, { uid: 'pv' + seeds.length, shadow: false });
+    openDialog('<h2>' + Dino.KINDS[k].label + ', 어떻게 시작할까요?</h2><p>씨앗 하나가 비늘 하나가 돼요. 초코볼을 접시에 놓듯이 씨앗을 놓아 보세요.</p>' +
+      '<div class="starts"><button class="startbtn" data-s="empty">' + pv([]) + '<b>빈 공룡에서 시작</b>씨앗을 하나씩 직접 놓아요. 놓을 때마다 비늘이 어떻게 갈라지는지 볼 수 있어요.</button>' +
+      '<button class="startbtn" data-s="twenty">' + pv(Dino.twentySeeds(k, 1)) + '<b>씨앗 20개로 시작</b>씨앗 20개가 흩어져 있어요. 옮기고 색을 바꾸며 꾸며요.</button></div>' +
+      (canCancel ? '<div class="row"><button class="btn" id="cancelStart">취소</button></div>' : ''));
+    $('#dlg').querySelectorAll('.startbtn').forEach(b => b.onclick = () => {
+      const st = b.dataset.s;
+      D.kind = k; D.start = st;
+      D.draft = Object.assign(blankDraft(), { gap: D.draft.gap, gapColor: D.draft.gapColor, ext: D.draft.ext });
+      D.draft.seeds = st === 'twenty' ? Dino.twentySeeds(k, Math.floor(Math.random() * 1e6)) : [];
+      undo = []; mode = st === 'twenty' ? 'move' : 'place'; msg = '';
+      closeDialog(); persist(); showStudio();
+    });
+    const c = $('#cancelStart'); if (c) c.onclick = () => { closeDialog(); setSteps('studio'); };
+  }
+  function changeKind(k) {
+    if (RO || k === D.kind) return;
+    if (D.draft.seeds.length === 0) return askStart(k, true);
+    openDialog('<h2>공룡을 바꿀까요?</h2><p>지금 만든 무늬(씨앗 ' + D.draft.seeds.length + '개)가 사라져요. 공룡나라에 보낸 공룡은 다시 보낼 때까지 그대로 있어요.</p>' +
+      '<div class="row"><button class="btn" id="no">그대로 둘래요</button><button class="btn" id="yes" style="border-color:var(--orange);color:var(--orange)">바꿀래요</button></div>');
+    $('#no').onclick = closeDialog;
+    $('#yes').onclick = () => askStart(k, true);
+  }
+
+  // ───────── 공방 ─────────
+  const pad = $('#pad');
+  function svgPoint(ev) {
+    const m = pad.getScreenCTM(); if (!m) return null;
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+    return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10];
+  }
+  function nearest(x, y) {
+    let best = -1, bd = Infinity;
+    D.draft.seeds.forEach((s, i) => { const d = (s[0] - x) ** 2 + (s[1] - y) ** 2; if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function pushUndo() { undo.push(JSON.stringify(D.draft.seeds)); if (undo.length > MAX_UNDO) undo.shift(); }
+
+  function drawPad() {
+    const K = Dino.KINDS[D.kind], seeds = D.draft.seeds, parts = K.parts.map(Dino.partD);
+    const cells = Dino.cellPolys(seeds, D.draft.gap), ext = +D.draft.ext;
+    let s = '<defs><clipPath id="padClip">' + parts.map(p => '<path d="' + p + '"/>').join('') + '</clipPath></defs>';
+    s += '<ellipse cx="300" cy="390" rx="220" ry="9" fill="#E4ECE1"/>';
+    s += '<g fill="#23302A" stroke="#23302A" stroke-width="10" stroke-linejoin="round">' + parts.map(p => '<path d="' + p + '"/>').join('') + '</g>';
+    s += '<g fill="' + Dino.safeColor(D.draft.gapColor) + '">' + parts.map(p => '<path d="' + p + '"/>').join('') + '</g>';
+    s += '<g clip-path="url(#padClip)">';
+    if (ext > 0) s += '<g transform="translate(0 ' + ext + ')">' + cells.map(c => '<polygon points="' + c.pts + '" fill="' + c.dark + '"/>').join('') + '</g>';
+    s += cells.map(c => '<polygon points="' + c.pts + '" fill="' + c.color + '"/>').join('');
+    if (showSeeds) {
+      const pairs = Dino.voronoi(seeds).pairs;
+      s += '<g stroke="#fff" stroke-width="1.6" stroke-dasharray="4 4">' + pairs.map(([i, j]) => '<line x1="' + seeds[i][0] + '" y1="' + seeds[i][1] + '" x2="' + seeds[j][0] + '" y2="' + seeds[j][1] + '"/>').join('') + '</g>';
+    }
+    s += '</g>';
+    if (showSeeds || mode === 'move') s += seeds.map((p, i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === drag.i ? 8 : 5.5) + '" fill="' + Dino.safeColor(p[2]) + '" stroke="#fff" stroke-width="2.5"/>').join('');
+    s += Dino.eyeSvg(D.kind);
+    pad.innerHTML = s;
+    pad.style.cursor = RO ? 'default' : mode === 'place' ? 'crosshair' : mode === 'move' ? (drag.i >= 0 ? 'grabbing' : 'grab') : 'pointer';
+    $('#count').textContent = '씨앗 ' + seeds.length + '개';
+  }
+  let raf = 0;
+  function redraw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawPad(); }); }
+
+  function updateUi() {
+    kindButtons($('#kindList'), false, changeKind);
+    document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+    document.querySelectorAll('#paints .sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === paint));
+    document.querySelectorAll('#gaps .sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === D.draft.gapColor));
+    $('#seedBtn').setAttribute('aria-pressed', showSeeds);
+    $('#undoBtn').disabled = RO || undo.length === 0;
+    $('#gapR').value = D.draft.gap; $('#gapV').textContent = D.draft.gap;
+    $('#extR').value = D.draft.ext; $('#extV').textContent = D.draft.ext;
+    const n = D.draft.seeds.length;
+    let tip = msg || (n === 0 ? '첫 씨앗을 놓아 보세요. 씨앗이 하나면 공룡 전체가 그 색이에요.' :
+      showSeeds ? '하얀 점선은 이웃한 두 씨앗을 이은 선이에요. 이 점선을 반으로 나누어 수직으로 그은 선(수직이등분선)이 비늘의 경계예요. 그래서 비늘 안의 모든 곳은 자기 씨앗과 가장 가까워요.' : TIPS[mode]);
+    if (RO) tip = '활동이 마감되어 고칠 수 없어요. 공룡나라는 구경할 수 있어요.';
+    $('#tip').textContent = tip; $('#tip').classList.toggle('warn', !!msg);
+    $('#sendBtn').disabled = RO || n < Dino.MIN_SEND;
+    $('#sendNote').textContent = RO ? '' : n < Dino.MIN_SEND ? '씨앗을 ' + Dino.MIN_SEND + '개 이상 놓으면 보낼 수 있어요.' :
+      D.sent ? '마지막으로 보낸 때: ' + Land.fmt(D.sent.at) + ' · 다시 보내면 공룡나라의 모습이 바뀌어요.' : '보낸 뒤에도 고쳐서 다시 보낼 수 있어요.';
+    $('#toLandBtn').classList.toggle('hidden', !D.sent && !RO);
+    if (document.activeElement !== $('#dname')) $('#dname').value = D.name || '';
+    $('#dname').disabled = RO;
+    document.querySelectorAll('#modes button, #paints .sw, #gaps .sw, #gapR, #extR').forEach(el => el.disabled = RO);
+    drawPad();
+  }
+
+  // 그림판 누르기·끌기
+  const drag = { i: -1, from: null, id: null, moved: false };
+  pad.addEventListener('pointerdown', ev => {
+    if (RO || !D.kind) return;
+    const p = svgPoint(ev); if (!p) return;
+    const seeds = D.draft.seeds; msg = '';
+    if (mode === 'place') {
+      const r = Dino.canPlace(D.kind, seeds, p[0], p[1]);
+      if (!r.ok) { msg = MSG[r.code]; updateUi(); return; }
+      pushUndo(); seeds.push([p[0], p[1], paint]); D.stats.adds++; persist(); updateUi(); return;
+    }
+    if (!Dino.insideBody(D.kind, p[0], p[1]) || !seeds.length) return;
+    const i = nearest(p[0], p[1]);
+    if (mode === 'paint') { if (seeds[i][2] !== paint) { pushUndo(); seeds[i][2] = paint; D.stats.recolors++; persist(); } updateUi(); return; }
+    if (mode === 'erase') { pushUndo(); seeds.splice(i, 1); D.stats.erases++; persist(); updateUi(); return; }
+    if (mode === 'move') {
+      drag.i = i; drag.from = JSON.stringify(seeds); drag.id = ev.pointerId; drag.moved = false;
+      pad.setPointerCapture(ev.pointerId); redraw();
+    }
+  });
+  pad.addEventListener('pointermove', ev => {
+    if (drag.i < 0 || ev.pointerId !== drag.id) return;
+    const p = svgPoint(ev); if (!p) return;
+    if (!Dino.insideBody(D.kind, p[0], p[1])) return;      // 몸 밖으로는 안 끌려 나감
+    D.draft.seeds[drag.i][0] = p[0]; D.draft.seeds[drag.i][1] = p[1]; drag.moved = true; redraw();
+  });
+  const endDrag = ev => {
+    if (drag.i < 0 || ev.pointerId !== drag.id) return;
+    if (drag.moved) { undo.push(drag.from); if (undo.length > MAX_UNDO) undo.shift(); D.stats.moves++; persist(); }
+    drag.i = -1; drag.id = null; updateUi();
+  };
+  pad.addEventListener('pointerup', endDrag);
+  pad.addEventListener('pointercancel', endDrag);
+
+  document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { mode = b.dataset.m; msg = ''; updateUi(); });
+  $('#paints').insertAdjacentHTML('beforeend', Dino.PAINT.map((c, i) => '<button class="sw" data-c="' + c + '" aria-label="' + Dino.PAINT_NAMES[i] + '" style="background:' + c + '"></button>').join(''));
+  document.querySelectorAll('#paints .sw').forEach(b => b.onclick = () => { paint = b.dataset.c; if (mode === 'erase' || mode === 'move') mode = D.draft.seeds.length ? 'paint' : 'place'; msg = ''; updateUi(); });
+  $('#gaps').innerHTML = Dino.GAPS.map(c => '<button class="sw" data-c="' + c + '" aria-label="틈 색 ' + c + '" style="background:' + c + '"></button>').join('');
+  document.querySelectorAll('#gaps .sw').forEach(b => b.onclick = () => { D.draft.gapColor = b.dataset.c; persist(); updateUi(); });
+  $('#gapR').oninput = e => { D.draft.gap = +e.target.value; $('#gapV').textContent = D.draft.gap; redraw(); };
+  $('#gapR').onchange = () => persist();
+  $('#extR').oninput = e => { D.draft.ext = +e.target.value; $('#extV').textContent = D.draft.ext; redraw(); };
+  $('#extR').onchange = () => persist();
+  $('#seedBtn').onclick = () => { showSeeds = !showSeeds; updateUi(); };
+  $('#undoBtn').onclick = () => { if (!undo.length) return; D.draft.seeds = JSON.parse(undo.pop()); msg = ''; persist(); updateUi(); };
+  $('#dname').oninput = e => { D.name = e.target.value.trim().slice(0, 12); persist(); };
+
+  $('#sendBtn').onclick = async () => {
+    if (RO || D.draft.seeds.length < Dino.MIN_SEND) return;
+    const b = $('#sendBtn'); b.disabled = true; b.textContent = '보내는 중…';
+    D.sent = { kind: D.kind, name: D.name || Dino.KINDS[D.kind].label, seeds: JSON.parse(JSON.stringify(D.draft.seeds)),
+      gap: D.draft.gap, gapColor: D.draft.gapColor, ext: D.draft.ext, at: new Date().toISOString() };
+    D.sendCount = (D.sendCount || 0) + 1; D.screen = 'land';
+    const r = await saver.finish(D, { summary: D.sent.name, level: '보냄', score: D.sent.seeds.length });
+    b.textContent = '공룡나라로 보내기';
+    if (!r || !r.ok) { b.disabled = false; Land.toast('보내지 못했어요. 다시 눌러 주세요.', 2500); return; }
+    showLand(true);
+  };
+  $('#toLandBtn').onclick = () => showLand(false);
+  $('#backBtn').onclick = () => { D.screen = 'studio'; persist(); showStudio(); };
+
+  function showStudio() {
+    stopLand();
+    $('#landView').classList.add('hidden'); $('#studioView').classList.remove('hidden');
+    document.querySelector('.top h1').textContent = '공룡 피부 공방';
+    setSteps('studio');
+    if (!D.kind) { askKind(); return; }
+    updateUi();
+  }
+
+  // ───────── 공룡나라 ─────────
+  const field = $('#field'), card = $('#card');
+  let landTimer = 0, selId = null, list = [], myHearts = 0, canLike = !RO;
+  const view = DinoLand.mount(field, { onPick: id => select(id) });
+
+  async function loadLand() {
+    let r;
+    try { r = await Land.rpc('land_dino_land', { p_token: enter.token, p_run_id: enter.run.id }); }
+    catch (e) { console.warn(e); return; }
+    if (!r || !r.ok) { if (r && r.code === 'no_session') location.reload(); return; }
+    list = r.list || []; myHearts = r.my_hearts || 0; canLike = !RO && r.can_like !== false;
+    $('#classPill').textContent = r.grade + '학년 ' + r.class_no + '반';
+    $('#countPill').textContent = '공룡 ' + list.length + '마리';
+    $('#emptyMsg').classList.toggle('hidden', list.length > 0);
+    view.set(list.map(d => ({ id: d.record_id, sent: d.sent, me: d.me, order: String(d.record_id).padStart(12, '0'),
+      tag: d.sent.name + ' · ' + d.name, aria: d.sent.name + ', ' + d.name + (d.me ? ' (내 공룡)' : '') + ' 자세히 보기' })));
+    if (selId != null) showCard(selId);
+  }
+  function select(id) { selId = id; view.select(id); showCard(id); }
+  function showCard(id) {
+    const d = list.find(x => x.record_id === id);
+    if (!d) { card.classList.add('hidden'); if (selId != null) { selId = null; view.select(null); } return; }
+    const colors = [...new Set(d.sent.seeds.map(s => Dino.safeColor(s[2])))];
+    let h = '<div class="head"><h3>' + esc(d.sent.name) + '</h3><button class="x" id="cardX" aria-label="닫기">✕</button></div>' +
+      '<div class="meta">' + esc(Dino.KINDS[d.sent.kind] ? Dino.KINDS[d.sent.kind].label : '') + ' · 만든 사람 ' + esc(d.name) + (d.me ? ' (나)' : '') + '</div>' +
+      '<div class="meta">씨앗 ' + d.sent.seeds.length + '개 · 쓴 색 ' + colors.length + '가지</div>' +
+      '<div class="dots">' + colors.map(c => '<i style="background:' + c + '"></i>').join('') + '</div>';
+    if (d.me) h += '<div class="got">내 공룡이 받은 하트 ♥ ' + myHearts + '</div>';
+    else h += '<button class="heart" id="heartBtn" aria-pressed="' + !!d.liked + '"' + (canLike ? '' : ' disabled') + '>' + HEART + (d.liked ? '하트를 줬어요' : '하트 주기') + '</button>' +
+      (canLike ? '' : '<div class="meta">활동이 마감되어 하트를 누를 수 없어요.</div>');
+    card.innerHTML = h; card.classList.remove('hidden');
+    $('#cardX').onclick = () => { select(null); card.classList.add('hidden'); };
+    const hb = $('#heartBtn');
+    if (hb) hb.onclick = async () => {
+      hb.disabled = true;
+      try {
+        const r = await Land.rpc('land_dino_like', { p_token: enter.token, p_record_id: id, p_on: !d.liked });
+        if (r && r.ok) d.liked = r.liked; else Land.toast('하트를 누를 수 없어요.', 2000);
+      } catch (e) { Land.toast('서버와 연결되지 않았어요.', 2000); }
+      showCard(id);
+    };
+  }
+  function showLand(justSent) {
+    $('#studioView').classList.add('hidden'); $('#landView').classList.remove('hidden');
+    document.querySelector('.top h1').textContent = '공룡나라';
+    setSteps('land');
+    $('#backBtn').classList.toggle('hidden', RO);
+    if (!RO && D.screen !== 'land') { D.screen = 'land'; persist(); }
+    loadLand().then(() => { if (justSent) { const me = list.find(x => x.me); if (me) select(me.record_id); Land.toast('공룡나라에 도착했어요!', 2200); } });
+    clearInterval(landTimer); landTimer = setInterval(loadLand, 30000);
+    view.start();
+  }
+  function stopLand() { clearInterval(landTimer); view.stop(); }
+
+  // ───────── 처음 화면 ─────────
+  if (RO || (D.sent && D.screen === 'land')) showLand(false); else showStudio();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공룡나라: 보로노이 비늘 공방 현황판 — Math Land Explorers</title>
+<meta name="author" content="경남고등학교 수학과 최선지">
+<meta name="copyright" content="© 2026 경남고등학교 수학과 최선지 선생님. CC BY-NC 4.0">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&display=swap">
+<link rel="stylesheet" href="../../common/teacher.css">
+<style>
+main{max-width:1400px}
+.top-in{max-width:1400px}
+.classbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.cchip{border:1.5px solid var(--line2);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:14px}
+.cchip small{font-weight:400;color:var(--ink3);margin-left:2px}
+.cchip.closed{border-color:var(--coral)}
+.cchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.cchip.on small{color:#D5D9F0}
+.lock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.lock span{color:var(--ink2);font-size:13px;flex:1;min-width:220px}
+.lock.on{background:#FCE4E0;border-color:#F2B8AE}.lock.on b{color:#A0362A}
+.msg{padding:9px 14px;border-radius:12px;margin:0 0 12px;font-size:14px}
+.msg.ok{background:#DFF7EC;color:#1D6B45}.msg.no{background:#FCE4E0;color:#A0362A}
+.note{color:var(--ink3);font-size:13px;line-height:1.6;margin:0 0 10px}
+.home{display:inline-block;margin:0 0 6px;font-weight:700}
+.bigbtn{background:#2F7A4E;color:#fff;border-color:#2F7A4E}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.dcard{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px}
+.dcard:hover{border-color:var(--ink)}
+.dcard img{width:100%;aspect-ratio:3/2;display:block;background:#F1F6EF;border-radius:10px}
+.dcard.draft img{opacity:.45;filter:grayscale(.4)}
+.dcard b{font-size:16px}
+.dcard .who2{font-size:14px}
+.dcard .meta{font-size:12.5px;color:var(--ink3)}
+.hearts{color:#B8336A;font-weight:700}
+.badge{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}
+.badge.sent{background:#DFF7EC;color:#1D6B45}.badge.wip{background:#F1F2F7;color:var(--ink3)}
+.veil{position:fixed;inset:0;z-index:60;background:rgba(20,24,40,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.pop{background:#fff;border-radius:18px;max-width:900px;width:100%;max-height:94vh;overflow:auto;padding:18px 20px}
+.pop h2{margin:0 0 4px}
+.pop img{width:100%;display:block;background:#F1F6EF;border-radius:12px}
+.pop .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.pop dl{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
+.pop dt{color:var(--ink3)}
+.pop .seg2 button.on{background:var(--ink);color:#fff}
+/* 공룡나라 크게 띄우기 */
+.stage{position:fixed;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column}
+.stagebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-bottom:2px solid #DCE5D8}
+.stagebar h2{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:30px;color:#2F7A4E}
+.stagebar .pill{padding:4px 12px;border-radius:999px;background:#E3EFE5;font-size:15px}
+.stagebar .seg2{display:flex;gap:4px;padding:3px;border:1.5px solid var(--line2);border-radius:12px}
+.seg2 button{border:0;background:transparent;border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.seg2 button[aria-pressed="true"]{background:#2F7A4E;color:#fff}
+.tfield{position:relative;flex:1;overflow:hidden;background:#CFE8F2}
+.tfield>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.dz{position:absolute;left:0;top:0;padding:0;border:0;background:none;will-change:transform;border-radius:12px;cursor:pointer}
+.dz img{display:block;width:100%;height:auto;pointer-events:none}
+.dz .tag{position:absolute;left:50%;top:100%;transform:translate(-50%,-4px);white-space:nowrap;padding:1px 10px;border-radius:999px;background:#fff;border:2px solid #23302A;font-family:'Jua',sans-serif;opacity:.94}
+.dz .tag.hidden{display:none}
+.dz.sel{outline:3px dashed #23302A;outline-offset:2px}
+.scard{position:absolute;left:18px;top:18px;z-index:5000;background:#fff;border:2px solid #23302A;border-radius:18px;padding:14px 16px;min-width:240px;font-size:16px}
+.scard h3{margin:0 0 4px;font-family:'Jua',sans-serif;font-weight:400;font-size:24px}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand display" href="../../" translate="no">Math Land Explorers</a>
+  <nav class="nav" aria-label="선생님 메뉴">
+    <a href="../../teacher/">활동 모음</a>
+    <a href="../../teacher/students.html">학생 관리</a>
+  </nav>
+  <span class="grow"></span>
+  <span class="who" id="who"></span>
+  <button class="btn sm hidden" id="logout" type="button">로그아웃</button>
+</div></header>
+
+<main>
+  <div id="gate"></div>
+  <div id="board" class="hidden">
+    <a class="home" href="../../teacher/">← 활동 모음(교사 홈)으로 돌아가기</a>
+    <h1 id="title">공룡나라: 보로노이 비늘 공방 현황판</h1>
+    <p class="sub" id="meta"></p>
+    <div class="bar">
+      <label>학년도 <select id="yearSel"></select></label>
+      <label>운영 <select id="runSel"></select></label>
+      <span class="grow"></span>
+      <button class="btn bigbtn" id="stageBtn" type="button">공룡나라 크게 띄우기</button>
+      <button class="btn" id="csv" type="button">CSV 내려받기</button>
+      <button class="btn" id="refresh" type="button">새로 고침</button>
+    </div>
+    <div class="classbar" id="classbar" role="group" aria-label="반 고르기"></div>
+    <div id="lockbar"></div>
+    <div class="stats" id="stats"></div>
+    <div id="msg" aria-live="polite"></div>
+    <p class="note">공룡나라에 보낸 학생은 보낸 모습을, 아직 안 보낸 학생은 지금 만드는 모습을 흐리게 보여 줘요. 카드를 누르면 크게 보고, 비밀번호를 초기화할 수 있어요. 하트 수는 이 현황판에서만 보여요(학생은 자기 공룡이 받은 수만 봐요).</p>
+    <div class="dgrid" id="grid"></div>
+  </div>
+</main>
+
+<div class="veil hidden" id="veil"><div class="pop" id="pop" role="dialog" aria-modal="true"></div></div>
+
+<div class="stage hidden" id="stage">
+  <div class="stagebar">
+    <h2>공룡나라</h2>
+    <span class="pill" id="stClass"></span>
+    <span class="pill" id="stCount"></span>
+    <span class="grow" style="flex:1"></span>
+    <span style="font-size:14px">이름표</span>
+    <div class="seg2" role="group" aria-label="이름표" id="nameSeg">
+      <button type="button" data-n="real" aria-pressed="false">실명</button>
+      <button type="button" data-n="mask" aria-pressed="true">가리기</button>
+      <button type="button" data-n="off" aria-pressed="false">끄기</button>
+    </div>
+    <button class="btn" id="fsBtn" type="button">전체 화면</button>
+    <button class="btn" id="stClose" type="button">닫기</button>
+  </div>
+  <div class="tfield" id="tfield">
+    <svg class="bg" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="780" cy="110" r="58" fill="#FFE08A"/>
+      <ellipse cx="1080" cy="120" rx="100" ry="28" fill="#fff" opacity=".85"/><ellipse cx="1150" cy="104" rx="66" ry="26" fill="#fff" opacity=".85"/>
+      <ellipse cx="420" cy="80" rx="80" ry="22" fill="#fff" opacity=".85"/>
+      <path d="M0,380 C200,300 400,320 580,360 C780,400 960,290 1180,300 C1360,308 1490,350 1600,330 L1600,1000 L0,1000 Z" fill="#A9D29B"/>
+      <path d="M0,560 C260,520 530,550 800,540 C1070,530 1330,510 1600,550 L1600,1000 L0,1000 Z" fill="#8CC07A"/>
+      <path d="M0,800 C300,770 600,790 900,780 C1200,770 1400,760 1600,790 L1600,1000 L0,1000 Z" fill="#7DB56B"/>
+      <rect x="44" y="300" width="16" height="80" fill="#7A5A3A"/><circle cx="52" cy="284" r="46" fill="#5FA35A"/>
+      <rect x="1500" y="250" width="16" height="90" fill="#7A5A3A"/><circle cx="1508" cy="234" r="52" fill="#5FA35A"/>
+    </svg>
+    <div class="scard hidden" id="scard"></div>
+  </div>
+</div>
+
+<footer>
+  <p><b>© 2026 경남고등학교 수학과 최선지 선생님 · 공룡나라: 보로노이 비늘 공방</b></p>
+  <p>원 저작자(경남고 수학과 최선지 선생님)를 표시하면 비영리 교육 목적으로 이용할 수 있어요(CC BY-NC 4.0).</p>
+  <p>저작자 표시 없는 무단 복제·배포와 상업적 이용은 금지합니다.</p>
+  <p>외부 라이브러리: supabase-js (MIT)</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../../common/land.js"></script>
+<script src="dino.js"></script>
+<script src="landview.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const { esc, rpc, MODE } = Land;
+  const SLUG = 'dino-skin';
+  let act = null, YEAR = Land.schoolYear(), RUNS = [], DATA = [], HEARTS = {}, timer = null, nameMode = 'mask', stageView = null, stageSel = null;
+  const DET = {};
+  let cls = ''; try { cls = localStorage.getItem('ds_cls') || ''; } catch (e) { }
+  const kst = t => { if (!t) return ''; try { return new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return ''; } };
+  const classLabel = k => k === 'all' ? '전체' : Land.classLabel(k);
+  const kindLabel = k => (Dino.KINDS[k] || {}).label || '';
+  const imgOf = (d, id) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Dino.svgString(d, { uid: 't' + id }));
+  function note(m, k) { $('msg').innerHTML = m ? `<div class="msg ${k || 'ok'}">${esc(m)}</div>` : ''; }
+
+  /* ───────── 불러오기 ───────── */
+  async function loadDetails(rows) {
+    const need = rows.filter(r => !DET[r.record_id] || DET[r.record_id].saved !== r.saved_at);
+    let i = 0;
+    const worker = async () => { while (i < need.length) { const r = need[i++]; try { const P = await rpc('land_t_record_detail', { p_record_id: r.record_id }); DET[r.record_id] = { saved: r.saved_at, P: P || {} }; } catch (e) { console.warn(e); } } };
+    await Promise.all(Array.from({ length: Math.min(8, need.length) }, worker));
+  }
+  async function load(quiet) {
+    if (!quiet) note('불러오는 중…');
+    try {
+      const [acts, rows, hearts] = await Promise.all([rpc('land_t_activities'), rpc('land_t_records', { p_slug: SLUG, p_year: YEAR }), rpc('land_t_dino_likes', { p_year: YEAR }).catch(() => [])]);
+      HEARTS = {}; (hearts || []).forEach(h => { HEARTS[h.record_id] = h.hearts; });
+      act = acts.find(a => a.slug === SLUG) || act;
+      RUNS = (act ? act.runs : []).filter(r => r.year === YEAR);
+      fillRuns();
+      const run = $('runSel').value;
+      const R = rows.filter(r => !run || String(r.run_id) === run);
+      await loadDetails(R);
+      DATA = R.map(toStudent);
+      render();
+      if (stageView) refreshStage();
+      if (!quiet) note('');
+    } catch (e) { console.error(e); note('불러오지 못했어요. 인터넷 연결을 확인하고 [새로 고침]을 눌러 주세요.', 'no'); }
+  }
+  function toStudent(r) {
+    const P = (DET[r.record_id] && DET[r.record_id].P) || {};
+    const sent = P.sent && Array.isArray(P.sent.seeds) ? P.sent : null;
+    const draft = P.draft && Array.isArray(P.draft.seeds) ? Object.assign({ kind: P.kind }, P.draft) : null;
+    return { rid: r.record_id, run_id: r.run_id, student_id: r.student_id, sid: r.no, name: r.name, cls: `${r.grade}-${r.class_no}`,
+      moved: r.student_status === 'moved', P, sent, draft, kind: P.kind, dname: (sent && sent.name) || P.name || '', hearts: HEARTS[r.record_id] || 0,
+      saved: r.saved_at, sentAt: sent ? sent.at : null, sendCount: P.sendCount || 0 };
+  }
+  function fillRuns() {
+    const keep = $('runSel').value;
+    const opts = RUNS.map(r => `<option value="${r.id}">${MODE[r.mode]} · ${esc(r.label || '이름 없음')}${r.status === 'closed' ? ' (마감)' : ''}</option>`);
+    $('runSel').innerHTML = (RUNS.length > 1 ? '<option value="">모든 운영</option>' : '') + opts.join('') || '<option value="">운영 없음</option>';
+    if (keep && RUNS.some(r => String(r.id) === keep)) $('runSel').value = keep;
+    else if (RUNS.length > 1) { const open = RUNS.find(r => r.status === 'open'); $('runSel').value = open ? String(open.id) : ''; }
+  }
+  function lockRun() {
+    const v = $('runSel').value;
+    if (v) return RUNS.find(r => String(r.id) === v) || null;
+    const open = RUNS.filter(r => r.status === 'open');
+    return open.length === 1 ? open[0] : null;
+  }
+  const isClosed = k => { const r = lockRun(); return !!r && (r.status === 'closed' || (r.closed_classes || []).includes(k)); };
+  const VIEW = () => DATA.filter(d => cls === 'all' || d.cls === cls).sort((a, b) => a.sid.localeCompare(b.sid) || a.rid - b.rid);
+
+  /* ───────── 그리기 ───────── */
+  function render() {
+    const keys = [...new Set([...DATA.map(d => d.cls), ...((lockRun() || {}).target_classes || [])])]
+      .sort((a, b) => { const [ga, ca] = a.split('-').map(Number), [gb, cb] = b.split('-').map(Number); return (ga - gb) || (ca - cb); });
+    if (!cls || (cls !== 'all' && !keys.includes(cls))) cls = keys[0] || 'all';
+    const cnt = k => k === 'all' ? DATA.length : DATA.filter(d => d.cls === k).length;
+    $('classbar').innerHTML = [...keys, 'all'].map(k => `<button type="button" class="cchip${k === cls ? ' on' : ''}${k !== 'all' && isClosed(k) ? ' closed' : ''}" data-c="${esc(k)}">${k !== 'all' && isClosed(k) ? '🔒 ' : ''}${esc(classLabel(k))} <small>${cnt(k)}</small></button>`).join('');
+    $('classbar').querySelectorAll('.cchip').forEach(b => b.onclick = () => { cls = b.dataset.c; try { localStorage.setItem('ds_cls', cls); } catch (e) { } render(); });
+    $('csv').textContent = classLabel(cls) + ' CSV 내려받기';
+    $('stageBtn').disabled = cls === 'all';
+    $('stageBtn').title = cls === 'all' ? '반을 하나 고르면 띄울 수 있어요' : '';
+    lockBar();
+    const L = VIEW(), sent = L.filter(d => d.sent);
+    $('stats').innerHTML = `<div class="stat"><b>${L.length}</b><span>들어온 학생</span></div><div class="stat"><b>${sent.length}</b><span>공룡나라에 보냄</span></div><div class="stat"><b>${L.length - sent.length}</b><span>만드는 중</span></div><div class="stat"><b>${L.reduce((a, d) => a + d.hearts, 0)}</b><span>주고받은 하트</span></div>`;
+    $('grid').innerHTML = L.map(d => {
+      const pic = d.sent || (d.draft && d.draft.kind ? d.draft : null);
+      return `<button type="button" class="dcard${d.sent ? '' : ' draft'}" data-r="${d.rid}">
+        ${pic ? `<img alt="" src="${imgOf(pic, d.rid)}">` : '<img alt="">'}
+        <b>${esc(d.dname || '(이름 없음)')}</b>
+        <span class="who2">${esc(d.sid)} ${esc(d.name)}${d.moved ? ' (전출)' : ''}</span>
+        <span class="meta">${d.sent ? `<span class="badge sent">보냄</span> 씨앗 ${d.sent.seeds.length} · <span class="hearts">♥ ${d.hearts}</span> · ${esc(kst(d.sentAt))}` : `<span class="badge wip">만드는 중</span> 씨앗 ${d.draft ? d.draft.seeds.length : 0}개`}</span>
+      </button>`;
+    }).join('') || '<p class="note">아직 들어온 학생이 없어요.</p>';
+    $('grid').querySelectorAll('.dcard').forEach(b => b.onclick = () => openCard(+b.dataset.r));
+  }
+  function lockBar() {
+    const box = $('lockbar');
+    if (cls === 'all') { box.innerHTML = ''; return; }
+    const run = lockRun();
+    if (!run) { box.innerHTML = `<div class="lock"><b>${esc(classLabel(cls))}</b><span>위에서 운영을 하나 고르면 이 반을 마감하거나 마감을 풀 수 있어요.</span></div>`; return; }
+    if (run.status === 'closed') { box.innerHTML = `<div class="lock on"><b>🔒 운영 전체가 마감됨</b><span>「${esc(run.label || '이름 없음')}」 운영 전체가 마감되어 있어요. 다시 열려면 활동 모음에서 운영을 여세요.</span></div>`; return; }
+    const at = (run.closed_classes || []).includes(cls);
+    box.innerHTML = at
+      ? `<div class="lock on"><b>🔒 ${esc(classLabel(cls))} 마감됨</b><span>학생들은 공룡을 고치거나 보내거나 하트를 누를 수 없고, 공룡나라는 구경만 해요.</span><button class="btn sm" id="lockbtn" type="button">마감 풀기</button></div>`
+      : `<div class="lock"><b>${esc(classLabel(cls))} 진행 중</b><span>마감하면 학생들은 공룡을 고치거나 보내거나 하트를 누를 수 없어요. 공룡나라 구경은 계속 돼요.</span><button class="btn sm warn" id="lockbtn" type="button">이 반 마감하기</button></div>`;
+    let armed = false; const b = $('lockbtn');
+    b.onclick = async () => {
+      if (!armed) { armed = true; b.textContent = at ? '정말 마감을 풀까요? 한 번 더 누르세요' : '정말 마감할까요? 한 번 더 누르세요'; return; }
+      b.disabled = true;
+      try { run.closed_classes = await rpc('land_t_close_class', { p_id: run.id, p_class: cls, p_closed: !at }) || []; note(at ? classLabel(cls) + ' 마감을 풀었어요.' : classLabel(cls) + '을 마감했어요.', 'ok'); render(); }
+      catch (e) { console.error(e); note('바꾸지 못했어요. 다시 눌러 주세요.', 'no'); b.disabled = false; }
+    };
+  }
+
+  /* ───────── 학생 한 명 크게 보기 ───────── */
+  function openCard(rid) {
+    const d = DATA.find(x => x.rid === rid); if (!d) return;
+    let which = d.sent ? 'sent' : 'draft';
+    const st = d.P.stats || {};
+    const draw = () => {
+      const pic = which === 'sent' ? d.sent : d.draft;
+      $('pop').innerHTML = `<h2>${esc(d.dname || '(이름 없음)')}</h2>
+        <p class="sub">${esc(d.sid)} ${esc(d.name)} · ${esc(kindLabel(d.kind))}</p>
+        <div class="row"><div class="seg2" role="group" aria-label="보기">
+          <button type="button" data-w="sent" aria-pressed="${which === 'sent'}" ${d.sent ? '' : 'disabled'}>공룡나라에 보낸 모습</button>
+          <button type="button" data-w="draft" aria-pressed="${which === 'draft'}" ${d.draft && d.kind ? '' : 'disabled'}>지금 만드는 모습</button></div></div>
+        ${pic && (pic.kind || d.kind) ? `<img alt="" src="${imgOf(Object.assign({ kind: d.kind }, pic), 'big' + rid + which)}">` : '<p class="note">아직 공룡을 고르지 않았어요.</p>'}
+        <dl>
+          <dt>씨앗</dt><dd>보낸 모습 ${d.sent ? d.sent.seeds.length + '개' : '-'} · 지금 ${d.draft ? d.draft.seeds.length : 0}개</dd>
+          <dt>시작</dt><dd>${d.P.start === 'twenty' ? '씨앗 20개로 시작' : d.P.start === 'empty' ? '빈 공룡에서 시작' : '-'}</dd>
+          <dt>한 일</dt><dd>놓기 ${st.adds || 0} · 옮기기 ${st.moves || 0} · 색칠 ${st.recolors || 0} · 지우기 ${st.erases || 0}</dd>
+          <dt>받은 하트</dt><dd class="hearts">♥ ${d.hearts}</dd>
+          <dt>보낸 횟수</dt><dd>${d.sendCount}번${d.sentAt ? ' · 마지막 ' + esc(kst(d.sentAt)) : ''}</dd>
+          <dt>마지막 저장</dt><dd>${esc(kst(d.saved))}</dd>
+        </dl>
+        <div class="row"><button class="btn warn" id="rst" type="button">비밀번호 초기화</button><span class="grow" style="flex:1"></span><button class="btn" id="popX" type="button">닫기</button></div><div id="dm"></div>`;
+      $('pop').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { which = b.dataset.w; draw(); });
+      $('popX').onclick = () => $('veil').classList.add('hidden');
+      let armed = false;
+      $('rst').onclick = async () => {
+        if (!armed) { armed = true; $('rst').textContent = '정말 초기화할까요? 한 번 더 누르세요'; return; }
+        $('rst').disabled = true;
+        try { await rpc('land_t_reset_pin', { p_student_id: d.student_id }); $('dm').innerHTML = '<div class="msg ok">초기화했어요. 학생이 같은 학번·이름으로 들어와 새 비밀번호를 만들면 기록은 그대로 이어져요.</div>'; }
+        catch (e) { console.error(e); $('dm').innerHTML = '<div class="msg no">초기화하지 못했어요.</div>'; $('rst').disabled = false; }
+      };
+    };
+    draw(); $('veil').classList.remove('hidden');
+  }
+  $('veil').onclick = e => { if (e.target === $('veil')) $('veil').classList.add('hidden'); };
+
+  /* ───────── 공룡나라 크게 띄우기 ───────── */
+  function stageList() { return VIEW().filter(d => d.sent && !d.moved); }
+  function tagOf(d) { return nameMode === 'off' ? '' : d.sent.name + ' · ' + (nameMode === 'real' ? d.name : Dino.maskName(d.name)); }
+  function refreshStage() {
+    const L = stageList();
+    $('stClass').textContent = classLabel(cls);
+    $('stCount').textContent = '공룡 ' + L.length + '마리';
+    stageView.set(L.map(d => ({ id: d.rid, sent: d.sent, order: d.sid, tag: tagOf(d), aria: d.sent.name + ' 자세히 보기' })));
+    if (stageSel != null) stageCard(stageSel);
+  }
+  function stageCard(id) {
+    const d = stageList().find(x => x.rid === id), box = $('scard');
+    stageSel = d ? id : null; stageView.select(stageSel);
+    if (!d) { box.classList.add('hidden'); return; }
+    const who = nameMode === 'real' ? d.name : nameMode === 'mask' ? Dino.maskName(d.name) : '';
+    box.innerHTML = `<h3>${esc(d.sent.name)}</h3><div>${esc(kindLabel(d.sent.kind))}${who ? ' · 만든 사람 ' + esc(who) : ''}</div><div>씨앗 ${d.sent.seeds.length}개 · 쓴 색 ${new Set(d.sent.seeds.map(s => s[2])).size}가지</div><div style="margin-top:8px;text-align:right"><button class="btn sm" id="scX" type="button">닫기</button></div>`;
+    box.classList.remove('hidden');
+    $('scX').onclick = () => stageCard(null);
+  }
+  $('stageBtn').onclick = () => {
+    if (cls === 'all') return;
+    $('stage').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+    if (!stageView) stageView = DinoLand.mount($('tfield'), { onPick: id => stageCard(id) });
+    refreshStage(); stageView.start();
+  };
+  $('stClose').onclick = () => {
+    $('stage').classList.add('hidden'); document.body.style.overflow = '';
+    if (stageView) stageView.stop(); stageCard(null);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+  };
+  $('fsBtn').onclick = () => { const s = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : (s.requestFullscreen ? s.requestFullscreen() : Promise.resolve())).catch(() => { }); };
+  document.addEventListener('fullscreenchange', () => { if (stageView) setTimeout(() => stageView.relayout(), 60); });
+  $('nameSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
+    nameMode = b.dataset.n;
+    $('nameSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    refreshStage();
+  });
+
+  /* ───────── CSV ───────── */
+  $('csv').onclick = () => {
+    const L = VIEW(); if (!L.length) return note('내려받을 기록이 없어요.', 'no');
+    const head = ['학번', '이름', '반', '공룡 이름', '종류', '보냄', '보낸 모습 씨앗 수', '지금 씨앗 수', '받은 하트', '보낸 횟수', '마지막으로 보낸 시각', '마지막 저장'];
+    const body = L.map(d => [d.sid, d.name, classLabel(d.cls), d.dname, kindLabel(d.kind), d.sent ? '보냄' : '만드는 중', d.sent ? d.sent.seeds.length : '', d.draft ? d.draft.seeds.length : 0, d.hearts, d.sendCount, kst(d.sentAt), kst(d.saved)]);
+    const csv = '﻿' + [head, ...body].map(x => x.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `공룡나라_${YEAR}학년도_${classLabel(cls)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  /* ───────── 시작 ───────── */
+  async function init() {
+    const acts = await rpc('land_t_activities');
+    act = acts.find(a => a.slug === SLUG);
+    if (act) $('meta').textContent = `${act.grade_label || ''} · ${act.unit || ''} · 지금 버전 v${act.version}`;
+    else $('meta').innerHTML = '<span class="err">활동(dino-skin)이 아직 등록되지 않았어요. SQL 파일을 먼저 실행해 주세요.</span>';
+    let years = await rpc('land_t_years', { p_slug: SLUG });
+    const now = Land.schoolYear();
+    if (!years.includes(now)) years = [now, ...years];
+    $('yearSel').innerHTML = years.map(y => `<option value="${y}">${y}학년도${y === now ? ' (올해)' : ' (보관)'}</option>`).join('');
+    YEAR = +$('yearSel').value;
+    await load();
+    clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(true); }, 30000);
+  }
+  $('yearSel').onchange = () => { YEAR = +$('yearSel').value; $('runSel').innerHTML = ''; load(); };
+  $('runSel').onchange = () => load();
+  $('refresh').onclick = () => load();
+  $('logout').addEventListener('click', Land.teacherLogout);
+  Land.teacherGate($('gate'), user => {
+    $('gate').innerHTML = ''; $('board').classList.remove('hidden');
+    $('who').textContent = user.email; $('logout').classList.remove('hidden');
+    init().catch(e => { console.error(e); $('meta').innerHTML = '<span class="err">불러오지 못했어요. 새로 고침해 보세요.</span>'; });
+  });
+})();
+</script>
+</body>
+</html>
