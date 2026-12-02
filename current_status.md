@@ -1,6 +1,6 @@
 # 진행 상태 (current_status)
 
-마지막 갱신: 2026-11-19
+마지막 갱신: 2026-12-03
 
 ## 완료한 것
 - **무리수 사냥: 경남이의 정글 탈출**(중3 제곱근과 실수): `jungle-run.html`, `jungle-run-teacher.html`. 3줄 러너, 로그인(학번 4자리·이름·비번 4자리), 랭킹, 훈련소(오답 5유형), 천천히 모드, 교사 현황판(탐험가 성취, CSV), Supabase 표 runner_* 와 함수
@@ -117,6 +117,15 @@
   - 지도: `tools/prep_choco_maps.py`로 동 이름 지우고 얇은 테두리선. 인구 지도는 격자 칸 색을 다시 그림
   - Supabase: `supabase/migrations/20261119_land_choco_diagram.sql`(활동 등록, 채점 표 `land_grades`, 함수 `land_t_grade`·`land_t_grades`) — **선생님 허락 후 실행**
   - 시험: 가짜 서버로 학생 전체 흐름(이어하기·다섯 버전 정답 포함)과 교사 현황판(30명) 확인. 실제 서버 시험은 올린 뒤
+
+- **공룡나라: 보로노이 비늘 공방**(고1 공통수학2 · 보로노이, 재미 활동) (2026-12-02~03): slug `dino-skin`, v1.0. 설계 `docs/superpowers/specs/2026-12-02-dino-skin-design.md`, 시안 캔버스 https://claude.ai/artifact/4qvVwykJMCgiVt8hTqfwHa
+  - 학생 `activities/dino-skin/index.html`: 공룡 5종(목긴이·뿔뿔이·삐죽이·쿵쿵이·날개 공룡) → 시작 고르기(빈 공룡 / 씨앗 20개) → 공방(씨앗 놓기·옮기기·색칠하기·지우기, 물감 10색, 씨앗 보기=이웃 점선·수직이등분선 안내, 되돌리기 30번, 틈 색·두께, 입체감) → 「공룡나라로 보내기」(씨앗 3개 이상) → 공룡나라(같은 반, 걷기·날기·눈 깜빡임, 이름 가림, 하트 1번·취소, 내 공룡이 받은 하트 수만 보임). 마감 뒤에는 구경만
+  - 교사 `activities/dino-skin/teacher.html`: 반별 공룡 카드(공룡 그림·공룡 이름·학번·실명·씨앗·하트·보낸 시각), 크게 보기(보낸 모습/지금 모습, 한 일 통계, 비번 초기화), 「공룡나라 크게 띄우기」(전자칠판, 이름표 실명/가리기/끄기, 전체 화면), CSV, 반 마감
+  - 공통 코드: `dino.js`(공룡 모양·보로노이·그리기·배치, `node --test activities/dino-skin/*.test.js`), `landview.js`(공룡나라 움직임). 그림은 설정값으로 화면에서 다시 그림 → 보관함·업로드 서버 작업 안 바꿈
+  - 저장: `land_records.detail` = {kind, name, start, draft{seeds,gap,gapColor,ext}, sent{…, at}, sendCount, stats, screen}, summary=공룡 이름, score=보낸 씨앗 수, level=보냄/만드는 중
+  - Supabase: `supabase/migrations/20261203_land_dino_skin.sql`(활동 등록, 표 `land_dino_likes`, 함수 `land_dino_land`·`land_dino_like`·`land_t_dino_likes`) — **선생님 허락 후 실행**. 로컬 Postgres로 시험 완료(같은 반만, 자기 공룡·다른 반·마감 거절, 이름 가림)
+  - 첫 화면 카드·카드 그림(dino), 교사 홈 [현황판] 연결
+  - 시험: 가짜 서버로 학생 흐름(빈 시작·20개 시작·놓기·너무 가까움·옮기기(몸 밖으로 안 나감)·색칠·지우기·되돌리기·보내기·다시 이어하기·하트·마감·움직임 줄이기·세로 화면), 교사 현황판(27명·크게 띄우기·CSV). 실제 서버 시험은 SQL 실행·GitHub 올린 뒤
 
 ## 진행 중
 - 첫 화면에서 아직 비어 있는 것:
