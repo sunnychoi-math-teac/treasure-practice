@@ -125,6 +125,7 @@
   - 저장: `land_records.detail` = {kind, name, start, draft{seeds,gap,gapColor,ext}, sent{…, at}, sendCount, stats, screen}, summary=공룡 이름, score=보낸 씨앗 수, level=보냄/만드는 중
   - Supabase: `supabase/migrations/20261203_land_dino_skin.sql`(활동 등록, 표 `land_dino_likes`, 함수 `land_dino_land`·`land_dino_like`·`land_t_dino_likes`) — **math-treasure에 실행함(2026-12-03, 선생님 허락)**. 로컬 Postgres로도 시험 완료(같은 반만, 자기 공룡·다른 반·마감 거절, 이름 가림)
   - 첫 화면 카드·카드 그림(dino), 교사 홈 [현황판] 연결
+  - v1.1 (2026-12-03): 선생님 컴퓨터에 「움직임 줄이기」(Windows 애니메이션 효과 끔)가 켜져 있어 공룡이 멈춰 있던 것 → 공룡나라·크게 띄우기에 「공룡 움직이기」 켜기/끄기 버튼(처음엔 켜짐, 끄면 기기에 기억). 움직임 줄이기 기기에서는 천천히 걷기만(들썩임·날갯짓 없음). 버전 기록 SQL `20261203_land_dino_skin_v11.sql`
   - 시험: 가짜 서버로 학생 흐름(빈 시작·20개 시작·놓기·너무 가까움·옮기기(몸 밖으로 안 나감)·색칠·지우기·되돌리기·보내기·다시 이어하기·하트·마감·움직임 줄이기·세로 화면), 교사 현황판(27명·크게 띄우기·CSV). 실제 서버 시험은 SQL 실행·GitHub 올린 뒤
 
 ## 진행 중

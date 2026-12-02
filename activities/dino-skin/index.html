@@ -186,6 +186,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <span class="pill" id="countPill"></span>
     <span class="grow"></span>
     <span style="font-size:13px;color:var(--ink2)">공룡을 누르면 자세히 볼 수 있어요</span>
+    <button class="btn" id="motionBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c2-5 4-8 7-8s5 3 7 8"/><circle cx="12" cy="6" r="2.5"/></svg><span>공룡 움직이기: 켜짐</span></button>
   </div>
   <div class="field" id="field">
     <svg class="bg" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -440,6 +441,9 @@ button:disabled{cursor:not-allowed;opacity:.45}
     if (selId != null) showCard(selId);
   }
   function select(id) { selId = id; view.select(id); showCard(id); }
+  function motionUi() { const on = view.motion; $('#motionBtn').setAttribute('aria-pressed', on); $('#motionBtn span').textContent = '공룡 움직이기: ' + (on ? '켜짐' : '꺼짐'); }
+  $('#motionBtn').onclick = () => { view.setMotion(!view.motion); motionUi(); };
+  motionUi();
   function showCard(id) {
     const d = list.find(x => x.record_id === id);
     if (!d) { card.classList.add('hidden'); if (selId != null) { selId = null; view.select(null); } return; }

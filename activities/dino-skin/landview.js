@@ -8,11 +8,14 @@
 
   // field: position:relative 인 들판 요소. opts.onPick(id) — 공룡을 눌렀을 때
   function mount(field, opts = {}) {
-    const reduce = opts.reduce ?? root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 「움직임 줄이기」 기기: 천천히 걷기만(들썩임·날갯짓 없음). 움직이기 켜기/끄기는 기기에 기억
+    const gentle = opts.reduce ?? root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let enabled = true;
+    try { enabled = root.localStorage.getItem('dino.motion') !== 'off'; } catch (e) { }
     const box = document.createElement('div');
     field.appendChild(box);
     const actors = new Map();
-    let items = [], selId = null, loop = 0, lastT = 0, running = false;
+    let items = [], selId = null, loop = 0, lastT = 0, running = false, wanted = false;
 
     const imgUrl = (sent, id, closed) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Dino.svgString(sent, { uid: 'a' + id + (closed ? 'c' : ''), closed }));
 
@@ -49,8 +52,8 @@
     }
     function paint(a, t) {
       let y = a.y, sy = 1;
-      const still = reduce || a === actors.get(selId);
-      if (!still) {
+      const still = !enabled || a === actors.get(selId);
+      if (!still && !gentle) {
         if (a.fly) { y = a.y + Math.sin(t * 1.3 + a.phase) * a.h * 0.08; sy = 1 - 0.12 * (0.5 + 0.5 * Math.sin(t * 7 + a.phase)); }
         else if (a.pause <= 0) y = a.y - Math.abs(Math.sin(t * 6 + a.phase)) * a.h * 0.025;
       }
@@ -62,7 +65,7 @@
       const W = field.clientWidth;
       for (const a of actors.values()) {
         if (a !== actors.get(selId)) {
-          const speed = W * 0.011 * (a.fly ? 1.6 : 1) * (a.w / (W * 0.14));   // 걷기: 들판 너비의 약 1%/초 (큰 공룡이 조금 빠름)
+          const speed = W * 0.011 * (a.fly ? 1.6 : 1) * (a.w / (W * 0.14)) * (gentle ? 0.6 : 1);   // 걷기: 들판 너비의 약 1%/초 (큰 공룡이 조금 빠름)
           if (a.pause > 0) a.pause -= dt;
           else {
             a.x += a.dir * speed * dt;
@@ -91,8 +94,17 @@
           if (k === id && a.closed) { a.closed = false; a.img.src = a.open; }
         }
       },
-      start() { if (running || reduce) return; running = true; lastT = 0; loop = requestAnimationFrame(tick); },
-      stop() { running = false; cancelAnimationFrame(loop); },
+      start() { wanted = true; if (running || !enabled) return; running = true; lastT = 0; loop = requestAnimationFrame(tick); },
+      stop() { wanted = false; running = false; cancelAnimationFrame(loop); },
+      setMotion(on) {
+        enabled = !!on;
+        try { root.localStorage.setItem('dino.motion', enabled ? 'on' : 'off'); } catch (e) { }
+        if (!enabled) {
+          running = false; cancelAnimationFrame(loop);
+          for (const a of actors.values()) { if (a.closed) { a.closed = false; a.img.src = a.open; } paint(a, 0); }
+        } else if (wanted) { this.start(); }
+      },
+      get motion() { return enabled; },
       relayout: layout,
       destroy() { this.stop(); root.removeEventListener('resize', onResize); box.remove(); actors.clear(); },
       get count() { return actors.size; }
