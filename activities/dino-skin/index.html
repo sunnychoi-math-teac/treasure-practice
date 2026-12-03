@@ -123,13 +123,62 @@ button:disabled{cursor:not-allowed;opacity:.45}
   .board{order:-1}
   .steps{display:none}
 }
+
+/* 첫 화면·하는 방법 */
+.title{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px 12px;background:linear-gradient(#CFE8F2 0 58%,#A9D29B 58% 74%,#8CC07A 74%)}
+.title .logo{text-align:center}
+.title .logo .k{font-family:'Jua',sans-serif;font-size:clamp(48px,9vw,76px);line-height:1;color:#2F7A4E;text-shadow:0 4px 0 #fff,0 6px 0 rgba(35,48,42,.15)}
+.title .logo .s{font-family:'Jua',sans-serif;font-size:clamp(20px,3.4vw,28px);color:#23302A;margin-top:6px}
+.parade{position:relative;width:min(760px,96vw);aspect-ratio:760/300}
+.parade .d{position:absolute;filter:drop-shadow(0 8px 6px rgba(35,48,42,.18))}
+.parade .d img{display:block;width:100%;height:auto}
+.parade .d1{left:2%;bottom:0;width:44%;animation:bob 1.6s ease-in-out infinite}
+.parade .d2{right:2%;bottom:2%;width:36%;animation:bob 1.4s ease-in-out .3s infinite}
+.parade .d3{left:42%;top:0;width:26%;animation:fly 3s ease-in-out infinite}
+.parade .bubble{position:absolute;left:30%;top:8%;background:#fff;border:2px solid #23302A;border-radius:16px;padding:6px 12px;font-family:'Jua',sans-serif;font-size:clamp(14px,2.2vw,18px)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes fly{0%,100%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(18px,-10px) rotate(3deg)}}
+.intro{max-width:560px;text-align:center;background:rgba(255,255,255,.92);border-radius:18px;padding:12px 18px;font-size:16px}
+.intro b{color:#2F7A4E}
+.tbtns{display:flex;flex-direction:column;gap:8px;width:min(380px,92vw)}
+.tbtn{min-height:56px;border:0;border-radius:16px;background:var(--orange);color:#fff;font-family:'Jua',sans-serif;font-size:22px;box-shadow:0 4px 0 #8E3A12}
+.tbtn.sub{background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:none;font-size:18px;min-height:48px}
+.whoLine{color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.4);min-height:20px}
+.title .foot{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.title .foot p{margin:1px 0}
+.guide h2{text-align:center}
+.gsteps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.gstep{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:#FAFCF9}
+.gstep .n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-family:'Jua',sans-serif;margin-right:6px}
+.gstep b{font-family:'Jua',sans-serif;font-weight:400;font-size:18px}
+.gstep svg{display:block;width:100%;height:auto;margin:6px 0;border-radius:10px;background:#fff}
+.gstep p{margin:0;font-size:14px;color:var(--ink)}
+.gstep p b,.gmath p b{font-family:inherit;font-size:inherit;font-weight:700;color:#2F7A4E}
+.gstep svg,.gstep img{max-height:150px}
+.gmath{display:flex;gap:12px;align-items:center;border-radius:16px;background:#FFF6DA;padding:10px 12px;margin:6px 0 4px}
+.gmath svg{width:150px;flex:none;background:#fff;border-radius:10px}
+.gmath p{margin:0;font-size:14.5px}
+.helpbtn{min-height:36px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+@media (max-width:640px){.gsteps{grid-template-columns:1fr}.gmath{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
+<section class="title" id="titleView">
+  <div class="logo"><div class="k">공룡나라</div><div class="s">보로노이 비늘 공방</div></div>
+  <div class="parade" id="parade" aria-hidden="true"></div>
+  <p class="intro">씨앗을 콕 놓으면 공룡 피부에 <b>비늘</b>이 생겨요.<br>나만의 무늬 공룡을 만들어 반 친구들이 모인 <b>공룡나라</b>로 보내 보세요!</p>
+  <div class="tbtns">
+    <button class="tbtn" id="goMake">공룡 만들러 가기</button>
+    <button class="tbtn sub" id="goHow">📖 하는 방법</button>
+  </div>
+  <div class="whoLine" id="whoLine"></div>
+  <div class="foot" id="titleFoot"></div>
+</section>
+<header class="top hidden" id="topBar">
   <h1>공룡 피부 공방</h1>
   <ol class="steps" id="steps"><li data-s="pick">① 공룡 고르기</li><li data-s="studio">② 씨앗 놓기</li><li data-s="land">③ 공룡나라</li></ol>
+  <button class="helpbtn" id="helpBtn">📖 하는 방법</button>
   <div class="who" id="who"></div>
 </header>
 
@@ -189,16 +238,6 @@ button:disabled{cursor:not-allowed;opacity:.45}
     <button class="btn" id="motionBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c2-5 4-8 7-8s5 3 7 8"/><circle cx="12" cy="6" r="2.5"/></svg><span>공룡 움직이기: 켜짐</span></button>
   </div>
   <div class="field" id="field">
-    <svg class="bg" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
-      <circle cx="780" cy="110" r="58" fill="#FFE08A"/>
-      <ellipse cx="1080" cy="120" rx="100" ry="28" fill="#fff" opacity=".85"/><ellipse cx="1150" cy="104" rx="66" ry="26" fill="#fff" opacity=".85"/>
-      <ellipse cx="420" cy="80" rx="80" ry="22" fill="#fff" opacity=".85"/>
-      <path d="M0,380 C200,300 400,320 580,360 C780,400 960,290 1180,300 C1360,308 1490,350 1600,330 L1600,1000 L0,1000 Z" fill="#A9D29B"/>
-      <path d="M0,560 C260,520 530,550 800,540 C1070,530 1330,510 1600,550 L1600,1000 L0,1000 Z" fill="#8CC07A"/>
-      <path d="M0,800 C300,770 600,790 900,780 C1200,770 1400,760 1600,790 L1600,1000 L0,1000 Z" fill="#7DB56B"/>
-      <rect x="44" y="300" width="16" height="80" fill="#7A5A3A"/><circle cx="52" cy="284" r="46" fill="#5FA35A"/>
-      <rect x="1500" y="250" width="16" height="90" fill="#7A5A3A"/><circle cx="1508" cy="234" r="52" fill="#5FA35A"/>
-    </svg>
     <div class="empty hidden" id="emptyMsg">아직 공룡나라에 온 공룡이 없어요.</div>
     <div class="card hidden" id="card" role="dialog" aria-label="공룡 정보"></div>
   </div>
@@ -226,6 +265,44 @@ button:disabled{cursor:not-allowed;opacity:.45}
   };
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
 
+  // ───────── 첫 화면 ─────────
+  const parade = (kind, seeds, cls) => '<div class="d ' + cls + '"><img alt="" src="data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(Dino.svgString({ kind, seeds, gap: 3, gapColor: '#23302A', ext: 3 }, { uid: 'p' + cls, shadow: false })) + '"></div>';
+  $('#parade').innerHTML = parade('neck', Dino.twentySeeds('neck', 11, 28), 'd1') + parade('stomp', Dino.twentySeeds('stomp', 5, 22), 'd2') +
+    parade('wing', Dino.twentySeeds('wing', 3, 14), 'd3') + '<div class="bubble">내 비늘 예쁘지?</div>';
+  $('#titleFoot').innerHTML = Land.footerHtml(TITLE);
+  try { const ss = JSON.parse(localStorage.getItem('land.session') || 'null'); if (ss && ss.name) $('#whoLine').textContent = ss.name + ' 님, 하던 공룡을 이어서 만들 수 있어요.'; } catch (e) { }
+
+  function guideHtml() {
+    const mini = (seeds) => Dino.cellPolys(seeds, 3).map(c => '<polygon points="' + c.pts + '" fill="' + c.color + '"/>').join('') +
+      seeds.map(s => '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="11" fill="' + s[2] + '" stroke="#fff" stroke-width="5"/>').join('');
+    const P = Dino.PAINT;
+    const s2 = [[150, 130, P[0]], [430, 110, P[6]], [300, 300, P[2]]];
+    const s3 = [[150, 130, P[0]], [430, 110, P[6]], [300, 300, P[2]], [520, 320, P[4]], [90, 330, P[8]]];
+    const kinds = Object.keys(Dino.KINDS).map((k, i) => '<g transform="translate(' + (i * 120) + ' ' + (i % 2 ? 30 : 0) + ') scale(.2)">' + Dino.KINDS[k].parts.map(p => '<path d="' + Dino.partD(p) + '" fill="#23302A"/>').join('') + '</g>').join('');
+    const sent = '<img alt="" style="width:100%;display:block;object-fit:contain;margin:6px 0" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Dino.svgString({ kind: 'horn', seeds: Dino.twentySeeds('horn', 4, 18), gap: 3, gapColor: '#23302A', ext: 3 }, { uid: 'gsent', shadow: false })) + '">';
+    return '<div class="guide"><h2>나만의 비늘 공룡 만들기</h2>' +
+      '<div class="gsteps">' +
+      '<div class="gstep"><span class="n">1</span><b>공룡 고르기</b><svg viewBox="0 0 600 120" aria-hidden="true">' + kinds + '</svg><p>공룡 5마리 중 하나를 골라 이름을 지어 줘요. <b>빈 공룡</b>에서 시작하거나 <b>씨앗 20개</b>로 시작해요.</p></div>' +
+      '<div class="gstep"><span class="n">2</span><b>씨앗 놓기</b><svg viewBox="0 0 600 400" aria-hidden="true">' + mini(s2) + '</svg><p>물감 색을 고르고 공룡 몸을 눌러요. 씨앗 하나가 <b>비늘 하나</b>가 돼요. 놓을 때마다 비늘이 새로 갈라져요.</p></div>' +
+      '<div class="gstep"><span class="n">3</span><b>옮기기 · 색칠 · 지우기</b><svg viewBox="0 0 600 400" aria-hidden="true">' + mini(s3) + '</svg><p>씨앗을 끌어 옮기면 경계가 따라 움직여요. 색칠하기로 색을 바꾸고, 지우기로 없애요. 실수하면 <b>되돌리기</b>!</p></div>' +
+      '<div class="gstep"><span class="n">4</span><b>공룡나라로 보내기</b>' + sent + '<p>씨앗이 3개 이상이면 보낼 수 있어요. 친구 공룡을 눌러 <b>♥ 하트</b>를 선물해요. 보낸 뒤에도 고쳐서 다시 보낼 수 있어요.</p></div>' +
+      '</div>' +
+      '<div class="gmath"><svg viewBox="0 0 300 200" aria-hidden="true"><rect width="150" height="200" fill="#F7C9C5"/><rect x="150" width="150" height="200" fill="#C9D9F2"/>' +
+      '<line x1="80" y1="100" x2="220" y2="100" stroke="#23302A" stroke-width="3" stroke-dasharray="7 6"/><line x1="150" y1="10" x2="150" y2="190" stroke="#23302A" stroke-width="5"/>' +
+      '<rect x="150" y="100" width="14" height="14" fill="none" stroke="#23302A" stroke-width="2" transform="translate(0 -14)"/>' +
+      '<circle cx="80" cy="100" r="13" fill="' + P[0] + '" stroke="#fff" stroke-width="4"/><circle cx="220" cy="100" r="13" fill="' + P[6] + '" stroke="#fff" stroke-width="4"/></svg>' +
+      '<p><b>수학 비밀</b> · 비늘 안의 모든 점은 자기 씨앗과 가장 가까워요. 그래서 두 비늘의 경계는 두 씨앗을 이은 선분의 <b>수직이등분선</b>이에요. 공방에서 「씨앗 보기」를 켜면 확인할 수 있어요.</p></div>' +
+      '<div class="row"><button class="btn" id="guideClose" style="border-color:var(--orange);color:var(--orange)">알겠어요!</button></div></div>';
+  }
+  function showGuide(after) {
+    $('#dlg').innerHTML = guideHtml(); $('#veil').classList.remove('hidden');
+    $('#guideClose').onclick = () => { $('#veil').classList.add('hidden'); if (after) after(); };
+  }
+  $('#goHow').onclick = () => showGuide();
+  await new Promise(res => { $('#goMake').onclick = res; });
+  $('#titleView').classList.add('hidden'); $('#topBar').classList.remove('hidden');
+
   // ───────── 로그인 ─────────
   const enter = await Land.start({ slug: SLUG, title: TITLE });
   if (!enter) { document.body.innerHTML = '<p style="padding:40px;text-align:center">창을 닫아도 돼요.</p>'; return; }
@@ -233,6 +310,7 @@ button:disabled{cursor:not-allowed;opacity:.45}
   const saver = Land.saver(enter, { title: TITLE });
   $('#who').innerHTML = Land.whoHtml(enter) + ' · <button id="out">로그아웃</button>';
   $('#out').onclick = () => Land.logout();
+  $('#helpBtn').onclick = () => showGuide();
   $('#foot1').innerHTML = Land.footerHtml(TITLE);
 
   // ───────── 상태 ─────────
