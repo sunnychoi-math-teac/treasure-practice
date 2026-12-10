@@ -84,6 +84,42 @@ th{background:#F3E7C4;color:var(--sea-deep)}
 tr.pick:hover td{background:#FBF4E0}tr.pick.sel td{background:#F3E7C4}
 .home{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:8px 16px;border-radius:999px;background:var(--paper);border:1.5px solid var(--edge);color:var(--sea-deep);font-weight:700;text-decoration:none}
 .home:hover{border-color:var(--sea)}
+/* 테셀레이션 회전 전시 (2026-12-10) */
+.gmode{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.gmode .sp{flex:1}
+.flowwrap{position:relative;background:linear-gradient(180deg,#fffaf0 0%,#f1e6c8 100%);border:1px solid var(--edge);border-radius:16px;padding:14px 10px 16px;overflow:hidden;--cw:min(300px,62vw)}
+.flow{position:relative;height:calc(var(--cw) + 64px);perspective:1400px;outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.flow:focus-visible{box-shadow:inset 0 0 0 3px var(--brass);border-radius:12px}
+.fcard{position:absolute;left:50%;top:8px;width:var(--cw);margin-left:calc(var(--cw) / -2);background:#fff;border:1px solid var(--edge);border-radius:14px;padding:8px;box-shadow:0 14px 30px rgba(10,54,64,.22);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s;cursor:pointer;will-change:transform}
+.fcard .ph{aspect-ratio:1;border-radius:9px;background:#f6f0de;display:grid;place-items:center;color:var(--ink3);overflow:hidden;font-size:14px}
+.fcard img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+.fcard .fn{font-weight:700;font-size:15px;margin:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard.side{filter:saturate(.85) brightness(.96)}
+.fcard.far{opacity:0;pointer-events:none}
+.flow-nav{position:absolute;top:calc(8px + var(--cw) / 2);transform:translateY(-50%);z-index:300;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,54,64,.78);color:#fff;font-size:26px;line-height:44px;cursor:pointer;display:grid;place-items:center}
+.flow-nav:hover{background:var(--sea-deep)}.flow-nav.prev{left:8px}.flow-nav.next{right:8px}
+.flow-cap{text-align:center;max-width:720px;margin:4px auto 0;min-height:76px}
+.flow-cap .t{font-weight:700;font-size:22px;color:var(--sea-deep)}
+.flow-cap .w{font-size:14px;color:var(--ink3);margin-top:2px}
+.flow-cap .d{font-size:15px;margin-top:6px;line-height:1.5}
+.flow-ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--ink3)}
+.flow-dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.flow-dots i{width:8px;height:8px;border-radius:50%;background:#d8c79c;cursor:pointer}
+.flow-dots i.on{background:var(--brass);transform:scale(1.3)}
+.fspeed{display:inline-flex;border:1.5px solid var(--edge);border-radius:999px;overflow:hidden;background:#fff}
+.fspeed button{border:0;background:transparent;padding:0 12px;min-height:32px;font-weight:700;font-size:13px;cursor:pointer;color:var(--sea-deep)}
+.fspeed button+button{border-left:1px solid var(--edge)}
+.fspeed button[aria-pressed=true]{background:var(--sea);color:#fff}
+.fonly{display:none}
+.flowwrap:fullscreen{background:radial-gradient(ellipse at 50% 30%,#14596a 0%,#0a3640 70%);border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;--cw:min(56vh,44vw);padding:3vh 2vw}
+.flowwrap:fullscreen .fonly{display:inline-flex}
+.flowwrap:fullscreen .flow-cap .t{color:#fff4d6;font-size:32px}.flowwrap:fullscreen .flow-cap .w{color:#cfe3e6;font-size:18px}.flowwrap:fullscreen .flow-cap .d{color:#f4ead0;font-size:19px}
+.flowwrap:fullscreen .fcard{border-color:#c48a1c;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.flowwrap:fullscreen .flow-ctl{color:#cfe3e6}
+.flowwrap:fullscreen .fspeed{border-color:rgba(255,244,214,.6)}
+.flowwrap:fullscreen .flow-nav{background:rgba(255,244,214,.22);border:1.5px solid rgba(255,244,214,.5)}.flowwrap:fullscreen .flow-nav:hover{background:rgba(255,244,214,.38)}
+.flowwrap:fullscreen .flow-dots i{background:#3c7280}.flowwrap:fullscreen .flow-dots i.on{background:#f0b93a}
+@media (prefers-reduced-motion: reduce){.fcard{transition:transform .2s,opacity .2s}}
 </style>
 </head>
 <body>
@@ -251,6 +287,7 @@ tr.pick:hover td{background:#FBF4E0}tr.pick.sel td{background:#F3E7C4}
 
   /* ───────── 그리기 ───────── */
   function render() {
+    flowStop();
     classBar();
     const V = VIEW();
     const n = V.length, sub = V.filter(d => d.submitted).length, tess = V.filter(d => d.tess.submitted).length;
@@ -280,7 +317,7 @@ tr.pick:hover td{background:#FBF4E0}tr.pick.sel td{background:#F3E7C4}
       $('clsum').querySelectorAll('tr.pick').forEach(r => r.onclick = () => pickClass(r.dataset.c));
     } else $('clsum').innerHTML = '';
   }
-  function pickClass(c) { cls = c; try { localStorage.setItem('tr_cls', cls); } catch (e) { } sel = null; render(); }
+  function pickClass(c) { flowReset(); cls = c; try { localStorage.setItem('tr_cls', cls); } catch (e) { } sel = null; render(); }
 
   function lockBar() {
     const box = $('lockbar');
@@ -354,7 +391,7 @@ tr.pick:hover td{background:#FBF4E0}tr.pick.sel td{background:#F3E7C4}
     o.innerHTML = `<div style="max-width:min(94vw,1000px)"><img alt="${esc(cap)}" src="${esc(src)}"><div class="cap">${esc(cap)}</div>${desc ? `<div class="capd">${esc(desc)}</div>` : ''}</div>`;
     const close = () => { o.remove(); document.removeEventListener('keydown', key); };
     const key = e => { if (e.key === 'Escape') close(); };
-    o.onclick = close; document.addEventListener('keydown', key); document.body.appendChild(o);
+    o.onclick = close; document.addEventListener('keydown', key); (document.fullscreenElement || document.body).appendChild(o);
   }
   async function fillImages(items, alive) {
     try {
@@ -386,14 +423,121 @@ tr.pick:hover td{background:#FBF4E0}tr.pick.sel td{background:#F3E7C4}
     fillImages(items, () => tab === 'shots' && shotM === k);
   }
 
-  /* ---------- 테셀레이션 작품 ---------- */
+  /* ---------- 테셀레이션 작품: 회전 전시 / 바둑판 ---------- */
+  // 30초 자동 새로 고침은 「진행 현황」 탭에서만 돌아서 전시가 처음으로 돌아가지 않음.
+  // [새로 고침]·탭 이동 때도 보던 작품(flowKey = 기록 번호)을 그대로 유지. 학년도·운영·반을 바꾸면 처음부터.
+  const SPEED = { slow: ['🐢 천천히', 6000], normal: ['보통', 3500], fast: ['🐇 빠르게', 2000] };
+  let gMode = 'flow'; try { gMode = localStorage.getItem('tr_gmode') === 'grid' ? 'grid' : 'flow'; } catch (e) { }
+  let flowSpeed = 'normal'; try { const s = localStorage.getItem('tr_fspeed'); if (SPEED[s]) flowSpeed = s; } catch (e) { }
+  let flowKey = null, flowTimer = null, flowLay = null, flowHide = false;
+  let flowAuto = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function flowStop() { clearInterval(flowTimer); flowTimer = null; }
+  function flowReset() { flowKey = null; }
+  window.addEventListener('resize', () => { if (flowLay && document.getElementById('flow')) flowLay(); });
+
+  // 그림 한 장 넣기. 오래 띄워 둬서 주소(10분)가 끝나 안 뜨면 새 주소를 한 번 받아 다시 시도
+  function putImg(ph, path, alt) {
+    const u = URLS[path] && URLS[path].url;
+    if (!u) { ph.textContent = '그림 없음'; return; }
+    ph.innerHTML = `<img alt="${esc(alt)}" src="${esc(u)}" draggable="false">`;
+    const img = ph.querySelector('img'); let retried = false;
+    img.onerror = async () => {
+      if (retried) { ph.textContent = '그림 없음'; return; }
+      retried = true; delete URLS[path];
+      try { const r = await signed([path]); if (r[path]) img.src = r[path]; else ph.textContent = '그림 없음'; }
+      catch (e) { ph.textContent = '그림 없음'; }
+    };
+  }
+
   function gallery() {
-    const L = VIEW().filter(d => tessPath(d)), items = [];
-    $('view').innerHTML = L.length ? `<div class="gallery">${L.map(d => { const id = 'tp' + d.rid; items.push({ path: tessPath(d), ph: id, alt: `${d.name}의 테셀레이션` });
-      return `<button type="button" class="gcard" data-n="${esc(d.sid + ' ' + d.name)}" data-t="${esc(TESS_KO[d.tess.type] || '')}" data-ti="${esc(d.tess.title || '')}" data-ds="${esc(d.tess.desc || '')}"><div class="ph" id="${id}">불러오는 중…</div><div class="nm">${esc(d.tess.title || '(제목 없음)')}</div><div class="ty">${esc(d.sid)} ${esc(d.name)} · ${esc(TESS_KO[d.tess.type] || '')}</div>${d.tess.desc ? `<div class="ds">${esc(d.tess.desc)}</div>` : ''}</button>`; }).join('')}</div>`
-      : '<p>아직 제출된 테셀레이션 작품이 없어요.</p>';
+    const L = VIEW().filter(d => tessPath(d));
+    if (!L.length) { flowLay = null; $('view').innerHTML = '<p>아직 제출된 테셀레이션 작품이 없어요.</p>'; return; }
+    const modeBar = `<div class="gmode"><button class="mchip${gMode === 'flow' ? ' on' : ''}" data-g="flow" type="button">🎠 회전 전시</button><button class="mchip${gMode === 'grid' ? ' on' : ''}" data-g="grid" type="button">▦ 바둑판</button><span class="sp"></span><span class="note" style="margin:0">작품 ${L.length}점</span></div>`;
+    if (gMode === 'grid') gridView(L, modeBar); else flowView(L, modeBar);
+    $('view').querySelectorAll('.gmode .mchip').forEach(b => b.onclick = () => { gMode = b.dataset.g; try { localStorage.setItem('tr_gmode', gMode); } catch (e) { } render(); });
+  }
+
+  function gridView(L, modeBar) {
+    flowLay = null;
+    const items = [];
+    $('view').innerHTML = modeBar + `<div class="gallery">${L.map(d => { const id = 'tp' + d.rid; items.push({ path: tessPath(d), ph: id, alt: `${d.name}의 테셀레이션` });
+      return `<button type="button" class="gcard" data-n="${esc(d.sid + ' ' + d.name)}" data-t="${esc(TESS_KO[d.tess.type] || '')}" data-ti="${esc(d.tess.title || '')}" data-ds="${esc(d.tess.desc || '')}"><div class="ph" id="${id}">불러오는 중…</div><div class="nm">${esc(d.tess.title || '(제목 없음)')}</div><div class="ty">${esc(d.sid)} ${esc(d.name)} · ${esc(TESS_KO[d.tess.type] || '')}</div>${d.tess.desc ? `<div class="ds">${esc(d.tess.desc)}</div>` : ''}</button>`; }).join('')}</div>`;
     $('view').querySelectorAll('button.gcard').forEach(c => c.onclick = () => { if (c.dataset.src) zoom(c.dataset.src, `${c.dataset.ti || '(제목 없음)'} · ${c.dataset.n} · ${c.dataset.t}`, c.dataset.ds); });
-    fillImages(items, () => tab === 'gallery');
+    fillImages(items, () => tab === 'gallery' && gMode === 'grid');
+  }
+
+  function flowView(L, modeBar) {
+    const n = L.length;
+    let pos = Math.max(0, L.findIndex(d => d.rid === flowKey));
+    const typ = d => TESS_KO[d.tess.type] || d.tess.type || '';
+    const who = d => flowHide ? typ(d) : `${d.sid} ${d.name} · ${typ(d)}`;
+    $('view').innerHTML = modeBar + `<div class="flowwrap" id="flowwrap">
+      <div class="flow" id="flow" tabindex="0" role="region" aria-roledescription="회전 전시" aria-label="테셀레이션 작품 회전 전시 (좌우 화살표로 넘기기, Enter로 크게 보기)">${L.map((d, i) => `<div class="fcard" data-i="${i}"><div class="ph" id="fp${d.rid}">불러오는 중…</div><div class="fn">${esc(d.tess.title || '(제목 없음)')}</div></div>`).join('')}<button class="flow-nav prev" type="button" aria-label="이전 작품">‹</button><button class="flow-nav next" type="button" aria-label="다음 작품">›</button></div>
+      <div class="flow-cap" aria-live="polite"><div class="t"></div><div class="w"></div><div class="d"></div></div>
+      <div class="flow-dots">${n <= 40 ? L.map((d, i) => `<i data-i="${i}"></i>`).join('') : ''}</div>
+      <div class="flow-ctl"><button class="btn sm" id="fauto" type="button"></button><span class="fspeed" role="group" aria-label="회전 속도">${Object.keys(SPEED).map(k => `<button type="button" data-s="${k}">${SPEED[k][0]}</button>`).join('')}</span><button class="btn sm fonly" id="fname" type="button"></button><button class="btn sm" id="ffull" type="button"></button><span id="fcount"></span></div>
+    </div>`;
+    const wrap = $('flowwrap'), flow = $('flow'), cards = [...flow.querySelectorAll('.fcard')], dots = [...wrap.querySelectorAll('.flow-dots i')];
+    const cap = k => wrap.querySelector('.flow-cap .' + k);
+    const lay = () => {
+      const cw = cards[0].offsetWidth;
+      cards.forEach((c, i) => {
+        let o = i - pos; if (o > n / 2) o -= n; if (o < -n / 2) o += n;
+        const a = Math.abs(o), sg = Math.sign(o);
+        const x = a === 0 ? 0 : sg * (cw * 0.62 + (a - 1) * cw * 0.34);
+        c.style.transform = `translateX(${x}px) translateZ(${-a * 150}px) rotateY(${-sg * Math.min(a, 1) * 42}deg) scale(${a === 0 ? 1 : 0.9})`;
+        c.style.zIndex = 200 - a; c.classList.toggle('side', a > 0); c.classList.toggle('far', a > 3);
+        c.setAttribute('aria-hidden', a === 0 ? 'false' : 'true');
+      });
+      const d = L[pos];
+      cap('t').textContent = d.tess.title || '(제목 없음)'; cap('w').textContent = who(d); cap('d').textContent = d.tess.desc || '';
+      dots.forEach((x, i) => { x.classList.toggle('on', i === pos); x.title = flowHide ? `${i + 1}번째 작품` : `${L[i].sid} ${L[i].name}`; });
+      $('fcount').textContent = `${pos + 1} / ${n}`;
+      flowKey = d.rid;
+    };
+    flowLay = lay;
+    const labels = () => {
+      $('fauto').textContent = flowAuto ? '⏸ 자동 회전 멈춤' : '▶ 자동 회전';
+      wrap.querySelectorAll('.fspeed button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === flowSpeed)));
+      $('fname').textContent = flowHide ? '👀 이름 보이기' : '🙈 이름 숨기기';
+      $('ffull').textContent = document.fullscreenElement ? '✕ 전체 화면 끝내기' : '⛶ 전체 화면';
+    };
+    let hover = false, sx = null, moved = false;
+    const restart = () => {
+      flowStop();
+      if (flowAuto && n > 1) flowTimer = setInterval(() => { if (!document.hidden && !hover && !document.querySelector('.ov')) go(pos + 1); }, SPEED[flowSpeed][1]);
+      labels();
+    };
+    const go = (k, user) => { pos = ((k % n) + n) % n; lay(); if (user) restart(); };
+    const big = i => {
+      const d = L[i], img = document.querySelector('#fp' + d.rid + ' img'); if (!img) return;
+      zoom(img.src, [d.tess.title || '(제목 없음)', flowHide ? '' : `${d.sid} ${d.name}`, typ(d)].filter(Boolean).join(' · '), d.tess.desc);
+    };
+    flow.onmouseenter = () => hover = true; flow.onmouseleave = () => hover = false;
+    cards.forEach(c => c.onclick = () => { if (moved) return; const i = +c.dataset.i; if (i === pos) big(i); else go(i, true); });
+    wrap.querySelector('.flow-nav.prev').onclick = e => { e.stopPropagation(); go(pos - 1, true); };
+    wrap.querySelector('.flow-nav.next').onclick = e => { e.stopPropagation(); go(pos + 1, true); };
+    dots.forEach(x => x.onclick = () => go(+x.dataset.i, true));
+    flow.onkeydown = e => {
+      if (e.key === 'ArrowLeft') { go(pos - 1, true); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { go(pos + 1, true); e.preventDefault(); }
+      else if (e.key === 'Enter') big(pos);
+    };
+    flow.onpointerdown = e => { sx = e.clientX; moved = false; };
+    flow.onpointerup = e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { moved = true; go(pos + (dx < 0 ? 1 : -1), true); setTimeout(() => moved = false, 50); } };
+    $('fauto').onclick = () => { flowAuto = !flowAuto; restart(); };
+    wrap.querySelectorAll('.fspeed button').forEach(b => b.onclick = () => { flowSpeed = b.dataset.s; try { localStorage.setItem('tr_fspeed', flowSpeed); } catch (e) { } restart(); });
+    $('fname').onclick = () => { flowHide = !flowHide; lay(); labels(); };
+    $('ffull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => { }); };
+    // 전체 화면을 끝내면 이름은 다시 보이게(이름 숨기기 버튼은 전체 화면에서만 있음)
+    wrap.onfullscreenchange = () => { if (!document.fullscreenElement) flowHide = false; labels(); setTimeout(lay, 60); flow.focus(); };
+    lay(); restart();
+    (async () => {
+      try { await signed(L.map(tessPath)); }
+      catch (e) { console.error(e); L.forEach(d => { const ph = document.getElementById('fp' + d.rid); if (ph) ph.textContent = '불러오지 못했어요'; }); return; }
+      if (tab !== 'gallery' || flowLay !== lay) return;
+      L.forEach(d => { const ph = document.getElementById('fp' + d.rid); if (ph) putImg(ph, tessPath(d), `${d.name}의 테셀레이션`); });
+    })();
   }
 
   /* ---------- 소감 모아 보기 ---------- */
@@ -557,8 +701,8 @@ tr.pick:hover td{background:#FBF4E0}tr.pick.sel td{background:#F3E7C4}
     await load();
     clearInterval(timer); timer = setInterval(() => { if (tab === 'list' && !document.hidden) load(true); }, 30000);
   }
-  $('yearSel').onchange = () => { YEAR = +$('yearSel').value; $('runSel').innerHTML = ''; sel = null; load(); };
-  $('runSel').onchange = () => { sel = null; load(); };
+  $('yearSel').onchange = () => { flowReset(); YEAR = +$('yearSel').value; $('runSel').innerHTML = ''; sel = null; load(); };
+  $('runSel').onchange = () => { flowReset(); sel = null; load(); };
   $('refresh').onclick = () => load();
   // CSV: 지금 고른 반(전체면 모든 반) 학생을 엑셀에서 열 수 있게
   $('csv').onclick = () => {
